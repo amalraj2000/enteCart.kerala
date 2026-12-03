@@ -40,7 +40,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ q
   const q = typeof rawQ === "string" ? rawQ.trim().slice(0, 100) : "";
   const catId = parseId(rawCat);
   const filtered = !!q || !!catId;
-  const { cats, products, arrivals, bestRow, banners, showArrivals, showBest, highlights, showHighlights } = await getHomeData(q, catId); // cached — see lib/catalog.ts
+  const { cats, products, arrivals, bestRow, banners, showArrivals, showBest, highlights, showHighlights, search } = await getHomeData(q, catId); // cached — see lib/catalog.ts
   const active = cats.find((x) => Number(x.id) === catId);
 
   const chip = (id: number | null) => `/?${new URLSearchParams({ ...(q ? { q } : {}), ...(id ? { category: String(id) } : {}) }).toString()}`;
@@ -80,7 +80,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ q
       {!filtered && showBest && <Row title="🔥 Best sellers" hint="Most loved by our customers" products={bestRow} />}
 
       <h2 className="mb-4 text-xl font-bold">{q ? `Results for “${q}”` : active ? active.name : "All products"}{q && active ? ` in ${active.name}` : ""} <span className="text-sm font-normal text-gray-500">({products.length})</span></h2>
-      {products.length === 0 && <p className="text-gray-500">No products found.</p>}
+      {search?.mode === "corrected" && search.suggestion && <p className="mb-3 text-sm text-gray-600">No results for “{q}”. Showing results for <Link className="font-semibold text-brand-700 hover:underline" href={chip(catId).replace(/q=[^&]*/, `q=${encodeURIComponent(search.suggestion)}`)}>{search.suggestion}</Link>.</p>}
+      {search?.mode === "exact" && search.suggestion && <p className="mb-3 text-sm text-gray-600">Did you mean <Link className="font-semibold text-brand-700 hover:underline" href={chip(catId).replace(/q=[^&]*/, `q=${encodeURIComponent(search.suggestion)}`)}>{search.suggestion}</Link>?</p>}
+      {search?.mode === "partial" && <p className="mb-3 text-sm text-gray-600">No product matches every word of “{q}”. Here are the closest matches.</p>}
+      {products.length === 0 && <p className="text-gray-500">No products found{q ? <> for “{q}”. Try a different spelling, or search in English, Malayalam or Manglish.</> : "."}</p>}
       <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
         {products.map((p) => <ProductCard key={p.id} p={p} />)}
       </div>

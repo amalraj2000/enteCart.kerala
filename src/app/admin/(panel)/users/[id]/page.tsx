@@ -64,11 +64,11 @@ export default async function UserDetail({ params }: { params: Promise<{ id: str
         <div className="grid gap-4 md:grid-cols-2">
           {addresses.map((a, n) => (
             <div key={n} className="card p-4">
-              <p className="font-semibold">📍 {a.name}</p>
+              <p className="font-semibold">{a.name}</p>
               <address className="mt-1 text-sm not-italic leading-relaxed text-gray-700">
                 {a.line}<br />{a.city} - {a.pin}
               </address>
-              <a href={`tel:${a.phone}`} className="mt-2 inline-block text-sm font-medium text-brand-700 hover:underline">📞 {a.phone}</a>
+              <a href={`tel:${a.phone}`} className="mt-2 inline-block text-sm font-medium text-brand-700 hover:underline">{a.phone}</a>
               <p className="mt-1 text-xs text-gray-400">{a.note}</p>
             </div>
           ))}

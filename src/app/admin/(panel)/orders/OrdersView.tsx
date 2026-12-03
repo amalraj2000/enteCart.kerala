@@ -75,7 +75,7 @@ export default function OrdersView({ orders, counts, status, pi, scoped = false,
                         <p className="max-w-[14rem] truncate font-medium">{first?.title || "Order"}{more > 0 && <span className="font-normal text-gray-500"> and {more} more</span>}</p>
                       </div>
                     </td>
-                    <td data-label="Payment" className="p-3"><span className={`whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold ${pay.tone}`}>{!inbox && (o.payment_method === "online" ? "💳 " : "💵 ")}{pay.text}</span></td>
+                    <td data-label="Payment" className="p-3"><span className={`whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold ${pay.tone}`}>{!inbox && (o.payment_method === "online" ? "Online · " : "COD · ")}{pay.text}</span></td>
                     <td data-label="Total" className="p-3 font-bold text-brand-700">{inr(Number(o.total))}</td>
                     <td data-label="Status" className="p-3">{o.editable === false ? <ViewOnly status={o.status} /> : <StatusSelect inbox={inbox} label={label} id={Number(o.id)} status={o.status} />}</td>
                     <td data-label="Action" className="p-3"><div className="flex justify-end">
@@ -93,4 +93,4 @@ export default function OrdersView({ orders, counts, status, pi, scoped = false,
   );
 }
 
-const INBOX_ICON: Record<string, string> = { Instagram: "📸", Facebook: "📘", WhatsApp: "💬", Other: "✉️" };
+const INBOX_ICON: Record<string, string> = { Instagram: "", Facebook: "", WhatsApp: "", Other: "" };

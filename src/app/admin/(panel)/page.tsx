@@ -104,7 +104,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     <div className="space-y-5">
       <div>
         <h1 className="text-xl font-bold">Dashboard</h1>
-        <p className="text-sm font-medium text-brand-700">Welcome, {welcomeName(me)} 👋</p>
+        <p className="text-sm font-medium text-brand-700">Welcome, {welcomeName(me)}</p>
         {scoped && <p className="text-sm text-gray-500">{me.role === "subadmin" ? "Showing the products you added." : <>Showing <b className="text-gray-700">{scopeName}</b>’s products.</>}</p>}
       </div>
 
@@ -128,7 +128,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
 
       {waiting > 0 && (
         <Link href="/admin/reviews?f=Pending" className="card flex items-center justify-between gap-3 border-amber-300 bg-amber-50 p-4 text-sm font-medium text-amber-900 hover:border-amber-400">
-          <span>⭐ {waiting} review{waiting === 1 ? "" : "s"} waiting for approval</span><span aria-hidden>Review →</span>
+          <span>{waiting} review{waiting === 1 ? "" : "s"} waiting for approval</span><span aria-hidden>Review →</span>
         </Link>
       )}
 
@@ -155,7 +155,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
 
         <section className="card p-5 lg:col-span-2">
           <h2 className="mb-3 font-bold">Stock alerts</h2>
-          {lowRows.length === 0 ? <p className="py-6 text-center text-sm text-gray-400">All products are well stocked 🎉</p> : (
+          {lowRows.length === 0 ? <p className="py-6 text-center text-sm text-gray-400">All products are well stocked</p> : (
             <ul className="divide-y text-sm">
               {lowRows.map((p) => (
                 <li key={String(p.id)} className="flex items-center justify-between gap-3 py-2">

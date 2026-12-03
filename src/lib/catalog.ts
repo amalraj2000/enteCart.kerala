@@ -4,6 +4,7 @@ import { CATEGORY_JOIN, VISIBLE } from "@/lib/visibility";
 import type { Category } from "@/lib/types";
 import type { CardProduct } from "@/components/ProductCard";
 import type { BannerData } from "@/components/BannerSlider";
+import { searchItems, type SearchResult } from "@/lib/search";
 
 /**
  * Shop-front data is cached (shared by every visitor) and refreshed automatically after 60 s, or immediately whenever an admin
@@ -26,10 +27,8 @@ const plain = <T,>(v: T): T => JSON.parse(JSON.stringify(v));
 export const getHomeData = unstable_cache(
   async (q: string, catId: number | null) => {
     const c = await db();
-    const like = `%${q.replace(/[\\%_]/g, "\\$&")}%`; // escape LIKE wildcards
     const where: string[] = [];
     const args: (string | number)[] = [];
-    if (q) { where.push("(p.title LIKE ? ESCAPE '\\' OR p.description LIKE ? ESCAPE '\\')"); args.push(like, like); }
     if (catId) { where.push("p.category_id = ?"); args.push(catId); }
     const filtered = !!q || !!catId;
     const isNewSql = `(p.created_at >= datetime('now', '-${NEW_DAYS} days')) AS is_new`;
@@ -39,7 +38,7 @@ export const getHomeData = unstable_cache(
       c.execute("SELECT c.id, c.name, COUNT(p.id) AS count FROM categories c JOIN products p ON p.category_id = c.id WHERE c.status = 'active' AND p.status = 'active' GROUP BY c.id ORDER BY c.name"),
       c.execute(`SELECT ${COLS}, SUM(oi.qty) AS units FROM order_items oi JOIN orders o ON o.id = oi.order_id JOIN products p ON p.id = oi.product_id ${CATEGORY_JOIN}
                  WHERE o.status != 'Cancelled' AND ${VISIBLE} GROUP BY p.id ORDER BY units DESC, p.id DESC LIMIT 8`),
-      c.execute({ sql: `SELECT ${COLS}, ${isNewSql} FROM products p ${CATEGORY_JOIN} WHERE ${[VISIBLE, ...where].join(" AND ")} ORDER BY p.id DESC`, args }),
+      c.execute({ sql: `SELECT ${COLS}, ${isNewSql}${q ? ", substr(p.description, 1, 600) AS description, pc.name AS category_name" : ""} FROM products p ${CATEGORY_JOIN} WHERE ${[VISIBLE, ...where].join(" AND ")} ORDER BY p.id DESC`, args }),
       filtered ? Promise.resolve({ rows: [] }) : c.execute("SELECT id, title, subtitle, button_text, link, image FROM banners WHERE active = 1 ORDER BY position, id"),
       filtered ? Promise.resolve({ rows: [] }) : c.execute(`SELECT ${COLS}, ${isNewSql} FROM products p ${CATEGORY_JOIN} WHERE ${VISIBLE} ORDER BY p.created_at DESC, p.id DESC LIMIT 4`),
       c.execute("SELECT key, value FROM settings WHERE key IN ('show_new_arrivals', 'show_best_sellers', 'show_highlights')"),
@@ -50,11 +49,18 @@ export const getHomeData = unstable_cache(
     const soldRows = sold.rows as unknown as (CardProduct & { units: number })[];
     const bestIds = new Set(soldRows.filter((s) => Number(s.units) >= BEST_MIN_UNITS).slice(0, 4).map((s) => Number(s.id)));
     const mark = (p: CardProduct): CardProduct => ({ ...plain(p), best: bestIds.has(Number(p.id)) });
-    const prods = products.rows as unknown as CardProduct[];
+    let prods = products.rows as unknown as CardProduct[];
+    let search: { mode: SearchResult<never>["mode"]; suggestion: string | null } | null = null;
+    if (q) { // typo-tolerant search with Malayalam / Manglish support (lib/search.ts); descriptions are only needed for matching, not for the cards
+      const r = searchItems(q, prods.map((p) => plain({ ...p, id: Number(p.id) })) as unknown as (CardProduct & { description: string; category_name: string })[]);
+      search = { mode: r.mode, suggestion: r.suggestion };
+      prods = r.hits.map(({ _score: _s, description: _d, category_name: _c, ...rest }) => rest as unknown as CardProduct);
+    }
     const newIds = new Set(prods.filter((p) => p.is_new).map((p) => Number(p.id)));
     return plain({
       cats: cats.rows as unknown as Category[],
       products: prods.map(mark),
+      search,
       arrivals: (arrivals.rows as unknown as CardProduct[]).map((p) => ({ ...mark(p), is_new: p.is_new })),
       bestRow: soldRows.filter((s) => Number(s.units) > 0).slice(0, 4).map((p) => ({ ...mark(p), is_new: newIds.has(Number(p.id)) ? 1 : 0 })),
       highlights: (hl.rows as unknown as CardProduct[]).map((p) => ({ ...mark(p), is_new: p.is_new })),
@@ -64,7 +70,7 @@ export const getHomeData = unstable_cache(
       showHighlights: !off.has("show_highlights"),
     });
   },
-  ["home-v2"], { tags: [TAG], revalidate: 60 },
+  ["home-v3"], { tags: [TAG], revalidate: 60 },
 );
 
 export const getProduct = unstable_cache(
@@ -89,3 +95,15 @@ export const publicIdForLegacyId = unstable_cache(
   ["product-legacy-v1"], { tags: [TAG], revalidate: 60 },
 );
 
+
+/** Light copy of every visible product for the search-as-you-type box (/api/search). Cached like the rest of the catalog. */
+export type SuggestDoc = { id: number; public_id: string | null; title: string; price: number; image_url: string; images: string; stock: number; category_id: number | null; category: string; description: string };
+export const getSearchIndex = unstable_cache(
+  async (): Promise<SuggestDoc[]> => {
+    const c = await db();
+    const r = await c.execute(`SELECT p.id, p.public_id, p.title, p.price, p.image_url, p.images, p.stock, p.category_id, COALESCE(pc.name, '') AS category, substr(p.description, 1, 300) AS description
+      FROM products p ${CATEGORY_JOIN} WHERE ${VISIBLE} ORDER BY p.id DESC LIMIT 2000`);
+    return plain(r.rows).map((x: Record<string, unknown>) => ({ ...x, id: Number(x.id) })) as SuggestDoc[];
+  },
+  ["search-index-v1"], { tags: [TAG], revalidate: 60 },
+);

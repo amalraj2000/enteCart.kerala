@@ -1,4 +1,5 @@
 "use client";
+import { track } from "@/lib/track";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useApp } from "./Providers";
@@ -65,6 +66,7 @@ export default function BuyPanel({ product: p }: { product: Product }) {
           const r = addToCart(item);
           if (r.added === 0) return toast.error(`You already have all ${r.stock} available in your cart`);
           toast.success(r.capped ? `Added ${r.added} — only ${r.stock} in stock` : `${p.title} added to cart`);
+          track("add_to_cart", { items: [{ id: p.id, title: p.title, price: p.price, qty: r.added, size: item.size }] });
           setAdded(true); setTimeout(() => setAdded(false), 1500);
         }}>
           {out ? "Out of stock" : room === 0 ? "All in cart" : added ? "✓ Added" : "Add to Cart"}

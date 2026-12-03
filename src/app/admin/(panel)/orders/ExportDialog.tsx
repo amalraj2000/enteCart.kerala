@@ -74,7 +74,7 @@ export default function ExportDialog({ today, yesterday, thisMonth, hasInbox }: 
 
   return (
     <>
-      <button type="button" className="btn-outline shrink-0" onClick={() => setOpen(true)}>⬇ Export CSV</button>
+      <button type="button" className="btn-outline shrink-0" onClick={() => setOpen(true)}>Export CSV</button>
       {open && createPortal(
         <div className="fixed inset-0 z-[100] flex items-end justify-center bg-black/50 sm:items-center sm:p-4" onClick={() => setOpen(false)}>
           <div role="dialog" aria-modal="true" aria-label="Export orders" className="flex max-h-[100dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-2xl bg-white shadow-xl sm:max-h-[90vh] sm:rounded-2xl" onClick={(e) => e.stopPropagation()}>
@@ -112,7 +112,7 @@ export default function ExportDialog({ today, yesterday, thisMonth, hasInbox }: 
               </p>
               <div className="flex gap-2">
                 <button type="button" className="btn-outline" onClick={() => setOpen(false)}>Cancel</button>
-                <button type="button" className="btn-primary" disabled={count === 0 || count === null || bad} onClick={download}>⬇ Download CSV</button>
+                <button type="button" className="btn-primary" disabled={count === 0 || count === null || bad} onClick={download}>Download CSV</button>
               </div>
             </div>
           </div>

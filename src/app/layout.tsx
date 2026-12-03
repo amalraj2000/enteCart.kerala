@@ -8,6 +8,7 @@ import AuthModal from "@/components/AuthModal";
 import { PwaRegister } from "@/components/Pwa";
 import ShopLoader from "@/components/ShopLoader";
 import MobileNav from "@/components/MobileNav";
+import Analytics from "@/components/Analytics";
 import { SITE_NAME, siteUrl } from "@/lib/site";
 import { getTheme } from "@/lib/settings";
 import { themeCss } from "@/lib/themes";
@@ -46,6 +47,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <PwaRegister />
           <ShopLoader />
           <Toaster />
+          <Analytics />
         </Providers>
       </body>
     </html>

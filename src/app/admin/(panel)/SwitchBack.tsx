@@ -16,8 +16,8 @@ export default function SwitchBack({ as, owner }: { as: string; owner: string })
   }
   return (
     <div role="status" className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-sm text-amber-900">
-      <p>👁️ You are viewing the admin panel as <b>{as}</b> (sub admin). Signed in as {owner}.</p>
-      <button type="button" className="btn-primary !min-h-0 !py-1.5 text-sm" onClick={back} disabled={busy}>{busy ? "Switching…" : "↩ Switch back to Super admin"}</button>
+      <p>You are viewing the admin panel as <b>{as}</b> (sub admin). Signed in as {owner}.</p>
+      <button type="button" className="btn-primary !min-h-0 !py-1.5 text-sm" onClick={back} disabled={busy}>{busy ? "Switching…" : "Switch back to Super admin"}</button>
     </div>
   );
 }

@@ -91,7 +91,9 @@ export default function NotificationBell({ userId = 0, endpoint = "/api/notifica
               {items.map((n) => (
                 <li key={n.id}>
                   <button type="button" onClick={() => openItem(n)} className={`flex w-full gap-3 px-4 py-3 text-left transition hover:bg-brand-50 ${n.read ? "" : "bg-brand-50/60"}`}>
-                    <span className="mt-0.5 text-lg" aria-hidden>{n.type === "review" ? "⭐" : "🧾"}</span>
+                    <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-100 text-brand-700" aria-hidden>
+                      <svg viewBox="0 0 24 24" className="h-4 w-4 fill-none stroke-current" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={n.type === "review" ? "M12 3l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2L12 17l-5.6 3 1.3-6.2L3 9.5l6.3-.7L12 3z" : "M6 3h12v18l-3-2-3 2-3-2-3 2V3zm3 5h6m-6 4h6"} /></svg>
+                    </span>
                     <span className="min-w-0 flex-1">
                       <span className={`block text-sm ${n.read ? "font-medium text-gray-800" : "font-bold text-gray-900"}`}>{n.title}</span>
                       <span className="mt-0.5 block text-sm leading-snug text-gray-600">{n.body}</span>

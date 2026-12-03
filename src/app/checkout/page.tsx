@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { track } from "@/lib/track";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useApp } from "@/components/Providers";
@@ -115,6 +116,10 @@ function Checkout() {
   }, [verifying]);
 
   const problems = stockProblems(checkoutItems);
+  const startedCheckout = useRef(false);
+  useEffect(() => { // analytics: the customer reached checkout with items (once per visit)
+    if (cartReady && checkoutItems.length && !startedCheckout.current) { startedCheckout.current = true; track("begin_checkout", { items: checkoutItems.map((i) => ({ id: i.id, title: i.title, price: i.price, qty: i.qty, size: i.size })) }); }
+  }, [cartReady, checkoutItems]);
   const subtotal = checkoutItems.reduce((s, i) => s + i.price * i.qty, 0);
   const voucher = useWelcome && welcome ? Math.max(0, Math.min(welcome, subtotal - 1)) : 0; // same rule as the server (lib/welcome.ts)
   const total = subtotal - voucher;

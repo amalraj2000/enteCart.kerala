@@ -1,3 +1,4 @@
+import { reportError } from "@/lib/monitor";
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getUser } from "@/lib/session";
@@ -35,6 +36,7 @@ export async function POST(req: Request) {
     await recordAttempt(c, id, rp.id, Number(o.total)); // transaction log (shown to the super admin)
     return NextResponse.json({ key: process.env.RAZORPAY_KEY_ID, razorpayOrderId: rp.id, amount: rp.amount, orderId: id });
   } catch (e) {
+    reportError(e, "payments/create", { orderId: id });
     return bad(e instanceof Error ? e.message : "Could not start payment", 502);
   }
 }

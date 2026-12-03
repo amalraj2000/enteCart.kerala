@@ -11,6 +11,7 @@ import Gallery from "@/components/Gallery";
 import { parseVideo } from "@/lib/video";
 import WishlistButton from "@/components/WishlistButton";
 import BuyPanel from "@/components/BuyPanel";
+import { TrackOnce } from "@/components/Analytics";
 import ShareButton from "@/components/ShareButton";
 import { SITE_NAME, jsonLd, siteUrl, snippet } from "@/lib/site";
 import ReviewsSection from "@/components/ReviewsSection";
@@ -82,6 +83,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
         {discountPct(p.price, p.original_price) > 0 && <p className="text-sm font-medium text-green-700">You save {inr(Number(p.original_price) - p.price)}</p>}
         {p.description && <div className="mt-4"><ExpandableText text={String(p.description)} lines={4} className="text-gray-700" /></div>}
         <BuyPanel product={p} />
+        <TrackOnce ev="view_item" items={[{ id: p.id, title: p.title, price: p.price, category: p.category_name || undefined }]} />
       </div>
     </div>
     <ReviewsSection productId={p.id} initial={{ enabled: reviewsOn, ...sum, ...first }} />

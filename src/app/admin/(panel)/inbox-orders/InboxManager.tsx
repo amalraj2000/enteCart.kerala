@@ -33,7 +33,7 @@ const BADGE: Record<string, string> = {
 };
 const Badge = ({ v }: { v: string }) => <span className={`whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${BADGE[v] ?? "bg-gray-100 text-gray-700"}`}>{v}</span>;
 const dmy = (d: string) => (/^\d{4}-\d{2}-\d{2}$/.test(d) ? new Date(d + "T00:00:00Z").toLocaleDateString("en-IN", { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" }) : d);
-const SRC_ICON: Record<string, string> = { Instagram: "📸", Facebook: "📘", WhatsApp: "💬", Other: "✉️" };
+const SRC_ICON: Record<string, string> = { Instagram: "", Facebook: "", WhatsApp: "", Other: "" };
 
 export default function InboxManager({ orders, pi, summary, products, filters }: { orders: InboxOrder[]; pi: PageInfo; summary: Summary; products: PickProduct[]; filters: Filters }) {
   const router = useRouter();
@@ -76,7 +76,7 @@ export default function InboxManager({ orders, pi, summary, products, filters }:
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div><h1 className="text-xl font-bold">Inbox Orders</h1><p className="text-sm text-gray-500">Orders received on Instagram, Facebook, WhatsApp or other messages.</p></div>
-        <div className="flex flex-wrap gap-2"><a className="btn-outline" download href={`/api/admin/inbox-orders/export?${new URLSearchParams(Object.fromEntries(Object.entries(filters).filter(([, v]) => v)))}`}>⬇ Export CSV</a><button className="btn-primary" onClick={() => setModal({ kind: "form" })}>+ Add Inbox Order</button></div>
+        <div className="flex flex-wrap gap-2"><a className="btn-outline" download href={`/api/admin/inbox-orders/export?${new URLSearchParams(Object.fromEntries(Object.entries(filters).filter(([, v]) => v)))}`}>Export CSV</a><button className="btn-primary" onClick={() => setModal({ kind: "form" })}>+ Add Inbox Order</button></div>
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:max-w-md">
@@ -103,7 +103,7 @@ export default function InboxManager({ orders, pi, summary, products, filters }:
 
       {orders.length === 0 ? (
         <div className="card p-10 text-center text-gray-500">
-          {hasFilter ? "No inbox orders match these filters." : <><p className="text-3xl">📥</p><p className="mt-2 font-medium text-gray-700">No inbox orders yet</p><p className="text-sm">Click “+ Add Inbox Order” to record an order you received in a message.</p></>}
+          {hasFilter ? "No inbox orders match these filters." : <><p className="font-medium text-gray-700">No inbox orders yet</p><p className="text-sm">Click “+ Add Inbox Order” to record an order you received in a message.</p></>}
         </div>
       ) : (
         <div className="card overflow-x-auto">
@@ -377,13 +377,13 @@ function ProductPicker({ products, value, onPick }: { products: PickProduct[]; v
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
   const list = products.filter((p) => p.title.toLowerCase().includes(q.trim().toLowerCase()));
-  const thumb = (p: PickProduct, size: string) => (p.image_url ? <Img src={p.image_url} alt="" sizes="56px" className={`${size} shrink-0 rounded-lg object-cover`} /> : <span className={`${size} flex shrink-0 items-center justify-center rounded-lg bg-gray-200`}>🛍️</span>);
+  const thumb = (p: PickProduct, size: string) => (p.image_url ? <Img src={p.image_url} alt="" sizes="56px" className={`${size} shrink-0 rounded-lg object-cover`} /> : <span className={`${size} flex shrink-0 items-center justify-center rounded-lg bg-gray-200`}>—</span>);
   const stockTag = (p: PickProduct) => <span className={`text-xs font-semibold ${p.stock <= 0 ? "text-red-600" : p.stock <= 5 ? "text-amber-600" : "text-green-700"}`}>{p.stock <= 0 ? "Out of stock" : `Stock: ${p.stock}`}</span>;
   return (
     <div>
       <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className={`flex w-full items-center gap-3 rounded-lg border bg-white p-2 text-left ${open ? "border-brand-600 ring-2 ring-brand-200" : "border-gray-300"}`}>
         {value ? <>{thumb(value, "h-14 w-14")}<span className="min-w-0 flex-1"><span className="block truncate font-medium">{value.title}</span><span className="flex items-center gap-2 text-xs text-gray-500">{inr(value.price)} · {stockTag(value)}</span></span></>
-          : <><span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-xl">🛍️</span><span className="flex-1 text-gray-500">Select a product…</span></>}
+          : <><span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-xl">—</span><span className="flex-1 text-gray-500">Select a product…</span></>}
         <span aria-hidden className="pr-1 text-gray-400">{open ? "▲" : "▼"}</span>
       </button>
       {open && (

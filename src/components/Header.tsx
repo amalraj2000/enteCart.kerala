@@ -1,20 +1,94 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { useApp } from "./Providers";
 import { toast } from "./Toaster";
 import AdminMenu from "./AdminMenu";
 import NotificationBell from "./NotificationBell";
+import Img from "./Img";
+import { inr } from "@/lib/types";
 
+type Sug = { products: { id: number; public_id: string | null; title: string; price: number; image: string; out: boolean }[]; categories: { id: number; name: string }[]; suggestion: string | null };
+
+/** Header search with suggestions as you type: products, categories and a corrected spelling. Works with the keyboard (arrows, Enter, Esc). */
 function SearchBox() {
   const router = useRouter();
   const sp = useSearchParams();
   const [q, setQ] = useState(sp.get("q") || "");
+  const [sug, setSug] = useState<Sug | null>(null);
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(-1);
+  const box = useRef<HTMLFormElement>(null);
+  const seq = useRef(0);
+
+  useEffect(() => { setQ(sp.get("q") || ""); }, [sp]);
+  useEffect(() => {
+    const text = q.trim();
+    if (text.length < 2) { setSug(null); return; }
+    const id = ++seq.current;
+    const t = setTimeout(async () => {
+      try {
+        const r = await fetch(`/api/search?q=${encodeURIComponent(text)}`);
+        if (r.ok && id === seq.current) { setSug(await r.json()); setActive(-1); }
+      } catch { /* offline: the normal Search button still works */ }
+    }, 180);
+    return () => clearTimeout(t);
+  }, [q]);
+  useEffect(() => {
+    const off = (e: MouseEvent) => { if (box.current && !box.current.contains(e.target as Node)) setOpen(false); };
+    document.addEventListener("mousedown", off);
+    return () => document.removeEventListener("mousedown", off);
+  }, []);
+
+  const go = (text: string) => { setOpen(false); router.push(text.trim() ? `/?q=${encodeURIComponent(text.trim())}` : "/"); };
+  // rows the keyboard can move through, in the order they are shown
+  const rows: { href: string; label: string }[] = [
+    ...(sug?.products || []).map((p) => ({ href: `/product/${p.public_id || p.id}`, label: p.title })),
+    ...(sug?.categories || []).map((c) => ({ href: `/?category=${c.id}`, label: c.name })),
+  ];
+  const show = open && q.trim().length >= 2 && !!sug && (rows.length > 0 || !!sug.suggestion);
+  const onKey = (e: React.KeyboardEvent) => {
+    if (e.key === "Escape") { setOpen(false); return; }
+    if (!show || !rows.length) return;
+    if (e.key === "ArrowDown") { e.preventDefault(); setActive((a) => (a + 1) % rows.length); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); setActive((a) => (a <= 0 ? rows.length - 1 : a - 1)); }
+    else if (e.key === "Enter" && active >= 0) { e.preventDefault(); setOpen(false); router.push(rows[active].href); }
+  };
+
   return (
-    <form onSubmit={(e) => { e.preventDefault(); router.push(q.trim() ? `/?q=${encodeURIComponent(q.trim())}` : "/"); }} className="flex flex-1">
-      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search for products…" maxLength={100} className="input rounded-r-none" />
+    <form ref={box} role="search" onSubmit={(e) => { e.preventDefault(); go(q); }} className="relative flex flex-1">
+      <input value={q} onChange={(e) => { setQ(e.target.value); setOpen(true); }} onFocus={() => setOpen(true)} onKeyDown={onKey}
+        placeholder="Search for products…" maxLength={100} className="input rounded-r-none" autoComplete="off" enterKeyHint="search"
+        role="combobox" aria-expanded={show} aria-controls="search-suggest" aria-autocomplete="list" aria-activedescendant={active >= 0 ? `sg-${active}` : undefined} />
       <button className="btn-primary rounded-l-none">Search</button>
+      {show && sug && (
+        <div id="search-suggest" role="listbox" className="card absolute left-0 right-0 top-full z-50 mt-1 max-h-[70vh] overflow-y-auto p-1 shadow-lg">
+          {sug.suggestion && (
+            <button type="button" className="block w-full rounded px-3 py-2 text-left text-sm hover:bg-brand-50" onClick={() => { setQ(sug.suggestion!); go(sug.suggestion!); }}>
+              Did you mean <b className="text-brand-700">{sug.suggestion}</b>?
+            </button>
+          )}
+          {sug.products.map((p, i) => (
+            <Link key={p.id} id={`sg-${i}`} role="option" aria-selected={active === i} href={`/product/${p.public_id || p.id}`} onClick={() => setOpen(false)}
+              className={`flex items-center gap-3 rounded px-2 py-1.5 hover:bg-brand-50 ${active === i ? "bg-brand-50" : ""}`}>
+              {p.image ? <Img src={p.image} alt="" sizes="40px" className="h-10 w-10 shrink-0 rounded object-cover" /> : <span className="h-10 w-10 shrink-0 rounded bg-gray-100" />}
+              <span className="min-w-0 flex-1 truncate text-sm">{p.title}</span>
+              <span className="shrink-0 text-sm font-semibold">{p.out ? <span className="text-xs font-medium text-red-600">Out of stock</span> : inr(p.price)}</span>
+            </Link>
+          ))}
+          {sug.categories.map((c, j) => {
+            const i = sug.products.length + j;
+            return (
+              <Link key={`c${c.id}`} id={`sg-${i}`} role="option" aria-selected={active === i} href={`/?category=${c.id}`} onClick={() => setOpen(false)}
+                className={`block rounded px-3 py-2 text-sm hover:bg-brand-50 ${active === i ? "bg-brand-50" : ""}`}>
+                <span className="text-gray-500">Category: </span><b>{c.name}</b>
+              </Link>
+            );
+          })}
+          <button type="submit" className="mt-1 block w-full rounded border-t px-3 py-2 text-left text-sm font-medium text-brand-700 hover:bg-brand-50">See all results for “{q.trim()}”</button>
+        </div>
+      )}
     </form>
   );
 }
