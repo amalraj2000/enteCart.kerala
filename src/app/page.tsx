@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { HomeSkeleton } from "@/components/Skeleton";
 import Link from "next/link";
 import { SITE_NAME, jsonLd, siteUrl } from "@/lib/site";
 import { getHomeData } from "@/lib/catalog";
@@ -35,7 +37,7 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   return { alternates: { canonical: "/" } };
 }
 
-export default async function Home({ searchParams }: { searchParams: Promise<{ q?: string; category?: string }> }) {
+async function HomeContent({ searchParams }: { searchParams: Promise<{ q?: string; category?: string }> }) {
   const { q: rawQ, category: rawCat } = await searchParams;
   const q = typeof rawQ === "string" ? rawQ.trim().slice(0, 100) : "";
   const catId = parseId(rawCat);
@@ -89,4 +91,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ q
       </div>
     </div>
   );
+}
+
+/** The page is wrapped in a Suspense keyed by the search / category, so picking a category chip or searching shows the skeleton at once instead of freezing on the old page. */
+export default async function Home({ searchParams }: { searchParams: Promise<{ q?: string; category?: string }> }) {
+  const sp = await searchParams;
+  return <Suspense key={`${sp.q ?? ""}|${sp.category ?? ""}`} fallback={<HomeSkeleton />}><HomeContent searchParams={Promise.resolve(sp)} /></Suspense>;
 }

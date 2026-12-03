@@ -9,6 +9,7 @@ import { PwaRegister } from "@/components/Pwa";
 import ShopLoader from "@/components/ShopLoader";
 import MobileNav from "@/components/MobileNav";
 import Analytics from "@/components/Analytics";
+import ChatBot from "@/components/ChatBot";
 import { SITE_NAME, siteUrl } from "@/lib/site";
 import { getTheme } from "@/lib/settings";
 import { themeCss } from "@/lib/themes";
@@ -48,6 +49,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <ShopLoader />
           <Toaster />
           <Analytics />
+          <ChatBot />
         </Providers>
       </body>
     </html>

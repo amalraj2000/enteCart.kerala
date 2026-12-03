@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useApp } from "@/components/Providers";
 import OrderRow from "@/components/OrderRow";
+import { OrdersSkeleton } from "@/components/Skeleton";
 import Pagination from "@/components/Pagination";
 import type { FullOrder } from "@/lib/orderItems";
 
@@ -14,9 +15,9 @@ export default function MyOrders() {
     if (user) fetch(`/api/orders?page=${page}`).then((r) => r.json()).then((d) => { setOrders(d.orders || []); setPg({ page: d.page, totalPages: d.totalPages, total: d.total }); });
   }, [user, page]);
 
-  if (!authReady) return null;
+  if (!authReady) return <OrdersSkeleton n={3} />;
   if (!user) return <div className="card p-8 text-center"><p className="mb-3">Log in to see your orders.</p><button className="btn-primary" onClick={() => openAuth()}>Login / Register</button></div>;
-  if (!orders) return <p>Loading…</p>;
+  if (!orders) return <OrdersSkeleton n={3} />;
   return (
     <div className="space-y-3">
       <h1 className="text-xl font-bold">My Orders</h1>

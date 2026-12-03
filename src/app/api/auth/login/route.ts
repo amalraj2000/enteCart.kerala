@@ -17,11 +17,14 @@ export async function POST(req: Request) {
   if (err) return bad(err);
   const id = str(b.identifier).toLowerCase();
   const ip = clientIp(req);
-  if (!(await rateLimit(`login-ip:${ip}`, 30, 600)) || !(await rateLimit(`login:${ip}:${id}`, 8, 600)) || !(await rateLimit(`login-acct:${id}`, 15, 900))) // the last one caps guesses per ACCOUNT, however many IPs the attacker uses
-    return bad("Too many login attempts. Please wait 10 minutes and try again.", 429);
-
+  // The three limit checks (the account one caps guesses per ACCOUNT, however many IPs the attacker uses) and the account lookup are independent,
+  // so they run together: one round trip to the database instead of four in a row.
   const c = await db();
-  const r = await c.execute({ sql: "SELECT id, email, phone, password, status, role, name, vendor_name FROM users WHERE email = ? OR phone = ?", args: [id, id] });
+  const [okIp, okPair, okAcct, r] = await Promise.all([
+    rateLimit(`login-ip:${ip}`, 30, 600), rateLimit(`login:${ip}:${id}`, 8, 600), rateLimit(`login-acct:${id}`, 15, 900),
+    c.execute({ sql: "SELECT id, email, phone, password, status, role, name, vendor_name FROM users WHERE email = ? OR phone = ?", args: [id, id] }),
+  ]);
+  if (!okIp || !okPair || !okAcct) return bad("Too many login attempts. Please wait 10 minutes and try again.", 429);
   const u = r.rows[0];
   const ok = await bcrypt.compare(b.password as string, u ? String(u.password) : DUMMY_HASH);
   if (!u || !ok) return bad("Invalid phone/email or password", 401);

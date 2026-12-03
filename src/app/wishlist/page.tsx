@@ -2,7 +2,10 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useApp } from "@/components/Providers";
+import { Sk, SkPage, ProductGridSkeleton } from "@/components/Skeleton";
 import ProductCard, { type CardProduct } from "@/components/ProductCard";
+
+const WishlistSkeleton = () => <SkPage><Sk className="mb-4 h-7 w-40" /><ProductGridSkeleton n={4} /></SkPage>;
 
 export default function WishlistPage() {
   const { user, authReady, openAuth, wishlist } = useApp();
@@ -11,9 +14,9 @@ export default function WishlistPage() {
     if (user) fetch("/api/wishlist?full=1").then((r) => r.json()).then((d) => setProducts(d.products || []));
   }, [user]);
 
-  if (!authReady) return null;
+  if (!authReady) return <WishlistSkeleton />;
   if (!user) return <div className="card p-8 text-center"><p className="mb-3">Log in to see your wishlist.</p><button className="btn-primary" onClick={() => openAuth()}>Login / Register</button></div>;
-  if (!products) return <p>Loading…</p>;
+  if (!products) return <WishlistSkeleton />;
   const shown = products.filter((p) => wishlist.includes(Number(p.id))); // removing a heart removes the card instantly
   return (
     <div>

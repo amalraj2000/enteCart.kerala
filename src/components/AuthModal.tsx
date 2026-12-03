@@ -58,7 +58,7 @@ export default function AuthModal() {
     if (d.admin) { // the admin's email: straight to the dashboard
       toast.success(d.welcome ? `Welcome, ${d.welcome}` : "Welcome back");
       setIdentifier(""); setPassword(""); setErrs({}); closeAuth();
-      router.push("/admin"); router.refresh();
+      router.push("/admin"); // always read fresh, so no extra refresh (it made the server render the page twice); the admin skeleton shows while it opens
       return;
     }
     toast.success(mode === "login" ? "Logged in successfully" : "Registered successfully — welcome to enteCart.kerala!");

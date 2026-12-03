@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useApp } from "@/components/Providers";
 import { toast } from "@/components/Toaster";
 import { toAvatar } from "@/lib/image";
+import { FormSkeleton } from "@/components/Skeleton";
 import Req from "@/components/Req";
 import FieldError from "@/components/FieldError";
 import { ADDRESS_LIMITS, type Errors, cleanAddress, firstError, validateAddress, validatePasswordChange } from "@/lib/validate";
@@ -33,7 +34,7 @@ export default function AccountPage() {
     })();
   }, [user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (!authReady) return null;
+  if (!authReady) return <FormSkeleton />;
   if (!user) return <div className="card p-8 text-center"><p className="mb-3">Log in to manage your profile.</p><button className="btn-primary" onClick={() => openAuth()}>Login / Register</button></div>;
 
   async function pickImage(e: React.ChangeEvent<HTMLInputElement>) {

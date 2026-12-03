@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { OrderDetailSkeleton } from "@/components/Skeleton";
 import { use, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useApp } from "@/components/Providers";
@@ -38,9 +39,9 @@ export default function MyOrderPage({ params }: { params: Promise<{ id: string }
     load(); // shows the real status either way (e.g. it was confirmed a moment ago)
   }
 
-  if (!authReady) return null;
+  if (!authReady) return <OrderDetailSkeleton />;
   if (!user) return <div className="card p-8 text-center"><p className="mb-3">Log in to view this order.</p><button className="btn-primary" onClick={() => openAuth()}>Login / Register</button></div>;
-  if (o === undefined) return <p>Loading…</p>;
+  if (o === undefined) return <OrderDetailSkeleton />;
   if (o === null) return <p className="card p-8 text-center text-gray-600">Order not found.</p>;
 
   const online = o.payment_method === "online";

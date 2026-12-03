@@ -134,6 +134,12 @@ const GROUPS: string[][] = [
   ["spice", "spices", "masala", "മസാല"],
   ["rice", "ari", "അരി"],
   ["kasavu", "kasavu", "കസവ്", "set-mundu"],
+  ["knife", "knives", "kathi", "കത്തി"],
+  ["bottle", "bottles", "kuppi", "കുപ്പി", "flask"],
+  ["blender", "mixer", "mixie", "മിക്സി", "juicer", "grinder"],
+  ["brush", "brushes", "ബ്രഷ്"],
+  ["container", "containers", "box", "boxes", "dabba", "ഡബ്ബ", "storage"],
+  ["perfume", "perfumes", "scent", "സുഗന്ധം", "attar"],
 ];
 const SYN: Map<string, string[]> = new Map();
 for (const g of GROUPS) for (const w of g) { const k = phon(w); if (k.length >= 3) SYN.set(k, g); }
@@ -161,7 +167,7 @@ export function wordScore(q: Prepared, d: Prepared, asYouType = false, strict = 
   if (asYouType) return q.n.length >= 3 && d.n.includes(q.n) ? 5 : 0;
   if (q.n.length >= 3 && d.n.includes(q.n)) return 5;
   if (strict) return 0; // long free text (descriptions): only solid matches, or typos would match random words
-  if (q.p.length >= 4 && q.p[0] === d.p[0]) { // typos rarely hit the first letter
+  if (q.p.length >= 5 && d.p.length >= 5 && q.p[0] === d.p[0]) { // typos rarely hit the first letter; short words ("care" vs "kati") differ by one letter too often
     const allow = q.p.length >= 8 ? 2 : 1;
     if (lev(q.p, d.p, allow) <= allow) return 4;
   }
@@ -213,13 +219,13 @@ function run<T extends SearchDoc>(q: string, items: Indexed<T>[], opts: { typing
 /** Closest real word from the shop's own vocabulary (product names and categories) for a misspelt word. */
 function closest(word: string, vocab: Map<string, number>): string | null {
   const q = prep(word);
-  if (q.n.length < 3) return null;
+  if (q.n.length < 5 || q.p.length < 4) return null; // short words are too easily "one letter away" from unrelated words
   let best: string | null = null, bestD = 99, bestFreq = 0;
   for (const [w, freq] of vocab) {
     const p = prep(w);
-    if (p.n.length < 3) continue;
+    if (p.n.length < 4) continue;
     const max = q.n.length >= 7 ? 2 : 1;
-    const d = Math.min(lev(q.n, p.n, max), q.p.length >= 4 && p.p.length >= 4 ? lev(q.p, p.p, max) : 99);
+    const d = Math.min(lev(q.n, p.n, max), q.p.length >= 5 && p.p.length >= 5 ? lev(q.p, p.p, max) : 99);
     if (d <= max && (d < bestD || (d === bestD && freq > bestFreq))) { best = w; bestD = d; bestFreq = freq; }
   }
   return best;

@@ -57,7 +57,8 @@ describe("product search", () => {
     expect(ids("chappal")).toContain(4);
   });
   it("does not match random description words by typo", () => {
-    expect(ids("kathi")).toEqual([]);   // no product with this sound anywhere
+    expect(ids("kathi")).toEqual([]);
+    expect(ids("കത്തി")).toEqual([]);   // no product with this sound anywhere
   });
   it("understands synonyms", () => {
     expect(synonyms("chappal")).toContain("slippers");
@@ -67,7 +68,7 @@ describe("product search", () => {
   it("fixes typos and says what it used", () => {
     const r = searchItems("slipers", items);
     expect(r.hits.map((h) => h.id)).toContain(4);
-    const t = searchItems("shrit", items);
+    const t = searchItems("formla", items);
     expect(t.hits.map((h) => h.id)).toContain(3);
   });
   it("offers \"did you mean\" next to results found despite a typo", () => {
