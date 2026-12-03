@@ -93,7 +93,7 @@ function SearchBox() {
   );
 }
 
-export default function Header() {
+export default function Header({ showReels = false }: { showReels?: boolean }) {
   const { user, authReady, openAuth, logout, cartCount, wishlist } = useApp();
   const router = useRouter();
   const [menu, setMenu] = useState(false);
@@ -116,6 +116,9 @@ export default function Header() {
             <svg viewBox="0 0 24 24" className="h-5 w-5 fill-none stroke-current" strokeWidth="2" strokeLinejoin="round" aria-hidden><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 2.8 5 6.2 5c2 0 3.2 1 3.8 2 .6-1 1.8-2 3.8-2 3.4 0 5.3 3.3 3.8 6.7C19.5 16.4 12 21 12 21z" /></svg>
             {wishlist.length > 0 && <span className="absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-xs text-white">{wishlist.length}</span>}
           </Link>
+          {showReels && <Link href="/reels" className="btn-outline !hidden md:!inline-flex" aria-label="Reels: watch and shop">
+            <svg viewBox="0 0 24 24" className="mr-1.5 h-5 w-5 fill-none stroke-current" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" aria-hidden><rect x="3" y="3" width="18" height="18" rx="4" /><path d="M10 8.500v7l6-3.500z" /></svg>Reels
+          </Link>}
           <Link href="/cart" className="btn-outline relative !hidden md:!inline-flex" aria-label="Cart">
             🛒 Cart
             {cartCount > 0 && <span className="absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-xs text-white">{cartCount}</span>}

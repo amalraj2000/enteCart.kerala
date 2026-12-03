@@ -43,7 +43,8 @@ body { @apply bg-gray-50 text-gray-900 antialiased; }
 }
 /* Smooth page changes: a short fade-in on every navigation (skipped for people who prefer reduced motion). */
 @keyframes ek-page-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-.ek-page { animation: ek-page-in 0.22s ease-out both; }
+/* `backwards` (not `both`): after the fade-in finishes no transform is left on the wrapper. A leftover identity transform makes it the containing block of every position:fixed child (bottom bars, the Reels screen), pinning them to the page instead of the screen. */
+.ek-page { animation: ek-page-in 0.22s ease-out backwards; }
 @media (prefers-reduced-motion: reduce) { .ek-page { animation: none; } }
 
 /* Admin panel pages use the full screen width (the storefront stays in its centred column). */

@@ -109,3 +109,20 @@ describe("shop settings switches", () => {
     expect(cleanSettings({ maveli_mascot: true }).maveli_mascot).toBe("1");
   });
 });
+
+describe("Reels switch and video links", () => {
+  it("Reels switch defaults to ON and only '0' / false turns it off", async () => {
+    const { cleanSettings } = await import("@/lib/validate");
+    expect(cleanSettings({}).show_reels).toBe("1");
+    expect(cleanSettings({ show_reels: "0" }).show_reels).toBe("0");
+    expect(cleanSettings({ show_reels: false }).show_reels).toBe("0");
+  });
+  it("understands every kind of product video link", async () => {
+    const { parseVideo } = await import("@/lib/video");
+    expect(parseVideo("/api/videos/2")?.kind).toBe("file");
+    expect(parseVideo("https://youtube.com/shorts/1L_8IFuact8?si=abc")?.kind).toBe("youtube");
+    expect(parseVideo("https://example.com/a.mp4")?.kind).toBe("file");
+    expect(parseVideo("http://insecure.example.com/a.mp4")).toBeNull();
+    expect(parseVideo("https://example.com/page")).toBeNull();
+  });
+});

@@ -109,7 +109,7 @@ export default function ChatBot() {
     setBusy(false);
   };
 
-  if (path.startsWith("/admin") || path === "/offline") return null;
+  if (path.startsWith("/admin") || path.startsWith("/reels") || path === "/offline") return null;
   const last = msgs[msgs.length - 1];
   const barBelow = path.startsWith("/product/") || path === "/cart" || path === "/checkout"; // these pages have their own fixed bottom bar: sit above it
   const sheetStyle = vv ? { top: vv.top, height: vv.h } : undefined; // phone: exactly the area above the keyboard

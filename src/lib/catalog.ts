@@ -5,6 +5,7 @@ import type { Category } from "@/lib/types";
 import type { CardProduct } from "@/components/ProductCard";
 import type { BannerData } from "@/components/BannerSlider";
 import { searchItems, type SearchResult } from "@/lib/search";
+import { parseVideo, type VideoSrc } from "@/lib/video";
 
 /**
  * Shop-front data is cached (shared by every visitor) and refreshed automatically after 60 s, or immediately whenever an admin
@@ -106,4 +107,23 @@ export const getSearchIndex = unstable_cache(
     return plain(r.rows).map((x: Record<string, unknown>) => ({ ...x, id: Number(x.id) })) as SuggestDoc[];
   },
   ["search-index-v1"], { tags: [TAG], revalidate: 60 },
+);
+
+/** Reels: every visible product that has a playable video (uploaded, YouTube / Vimeo, or a direct file link), newest first. `enabled` = the owner's switch (Admin → Settings). */
+export type ReelProduct = { id: number; public_id: string; title: string; price: number; original_price: number | null; stock: number; sizes: string; image_url: string; video: VideoSrc };
+export const getReelsData = unstable_cache(
+  async (): Promise<{ enabled: boolean; reels: ReelProduct[] }> => {
+    const c = await db();
+    const [sw, r] = await Promise.all([
+      c.execute("SELECT value FROM settings WHERE key = 'show_reels'"),
+      c.execute(`SELECT p.id, p.public_id, p.title, p.price, p.original_price, p.stock, p.sizes, p.image_url, p.video_url FROM products p ${CATEGORY_JOIN}
+                 WHERE ${VISIBLE} AND p.public_id IS NOT NULL AND p.video_url IS NOT NULL AND p.video_url != '' ORDER BY p.id DESC LIMIT 40`),
+    ]);
+    const reels = r.rows.flatMap((x) => {
+      const video = parseVideo(String(x.video_url));
+      return video ? [{ id: Number(x.id), public_id: String(x.public_id), title: String(x.title), price: Number(x.price), original_price: x.original_price == null ? null : Number(x.original_price), stock: Number(x.stock), sizes: String(x.sizes || ""), image_url: String(x.image_url || ""), video }] : [];
+    });
+    return { enabled: String(sw.rows[0]?.value ?? "1") !== "0", reels };
+  },
+  ["reels-v1"], { tags: [TAG], revalidate: 60 },
 );

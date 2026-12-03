@@ -8,17 +8,19 @@ const ICONS = {
   heart: "M12 21s-7.5-4.6-9.6-9.3C.9 8.3 2.8 5 6.2 5c2 0 3.2 1 3.8 2 .6-1 1.8-2 3.8-2 3.4 0 5.3 3.3 3.8 6.7C19.5 16.4 12 21 12 21z",
   bag: "M6 7h12l1 13H5L6 7zm3 0a3 3 0 0 1 6 0",
   orders: "M7 3h10a1 1 0 0 1 1 1v17l-3-2-3 2-3-2-3 2V4a1 1 0 0 1 1-1zm2 5h6M9 12h6",
+  reels: "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm5 5.500v7l6-3.500z",
   user: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-8 9a8 8 0 0 1 16 0",
 };
 
 /** Thumb-reach navigation for phones. Hidden on desktop, in admin, and on pages that have their own bottom action bar. */
-export default function MobileNav() {
+export default function MobileNav({ showReels = false }: { showReels?: boolean }) {
   const path = usePathname();
   const { cartCount, wishlist, user, openAuth } = useApp();
-  if (path.startsWith("/admin") || path.startsWith("/product/") || path === "/cart" || path === "/checkout") return null;
+  if (path.startsWith("/admin") || path.startsWith("/reels") || path.startsWith("/product/") || path === "/cart" || path === "/checkout") return null;
 
   const items: { label: string; href?: string; icon: keyof typeof ICONS; badge?: number; onClick?: () => void; on: boolean }[] = [
     { label: "Home", href: "/", icon: "home", on: path === "/" },
+    ...(showReels ? [{ label: "Reels", href: "/reels", icon: "reels" as const, on: path.startsWith("/reels") }] : []),
     { label: "Wishlist", href: "/wishlist", icon: "heart", badge: wishlist.length, on: path.startsWith("/wishlist") },
     { label: "Cart", href: "/cart", icon: "bag", badge: cartCount, on: false },
     { label: "Orders", href: "/orders", icon: "orders", on: path.startsWith("/orders") },
