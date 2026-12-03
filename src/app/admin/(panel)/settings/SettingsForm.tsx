@@ -92,6 +92,35 @@ export default function SettingsForm({ initial }: { initial: Settings }) {
         })}
       </div>
       <div className="space-y-2 border-t pt-4">
+        <div><h2 className="font-bold">Festive</h2><p className="text-sm text-gray-500">Seasonal touches for customers. Turn them off any time.</p></div>
+        {(() => {
+          const on = v.santa_mascot !== "0";
+          return (
+            <div className="flex items-center justify-between gap-3 rounded-lg border p-3">
+              <div><p className="text-sm font-medium">Christmas Santa</p><p className="text-xs text-gray-500">A small Santa that walks along the Continue / Place Order button on the checkout page</p></div>
+              <button type="button" role="switch" aria-checked={on} aria-label="Christmas Santa on checkout" onClick={() => setV({ ...v, santa_mascot: on ? "0" : "1" })}
+                className={`relative h-7 w-12 shrink-0 rounded-full transition ${on ? "bg-brand-600" : "bg-gray-300"}`}>
+                <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all ${on ? "left-[22px]" : "left-0.5"}`} />
+                <span className="sr-only">{on ? "On" : "Off"}</span>
+              </button>
+            </div>
+          );
+        })()}
+        {(() => {
+          const on = v.maveli_mascot === "1";
+          return (
+            <div className="flex items-center justify-between gap-3 rounded-lg border p-3">
+              <div><p className="text-sm font-medium">Onam Maveli</p><p className="text-xs text-gray-500">King Maveli with his palm-leaf umbrella walks along the Continue / Place Order button. If both Santa and Maveli are on, only Maveli is shown.</p></div>
+              <button type="button" role="switch" aria-checked={on} aria-label="Onam Maveli on checkout" onClick={() => setV({ ...v, maveli_mascot: on ? "0" : "1" })}
+                className={`relative h-7 w-12 shrink-0 rounded-full transition ${on ? "bg-brand-600" : "bg-gray-300"}`}>
+                <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all ${on ? "left-[22px]" : "left-0.5"}`} />
+                <span className="sr-only">{on ? "On" : "Off"}</span>
+              </button>
+            </div>
+          );
+        })()}
+      </div>
+      <div className="space-y-2 border-t pt-4">
         <div><h2 className="font-bold">Offers</h2><p className="text-sm text-gray-500">Turn the offer off to stop showing it at checkout. Orders already placed keep their discount.</p></div>
         {(() => {
           const on = v.welcome_voucher !== "0";

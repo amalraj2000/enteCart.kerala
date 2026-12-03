@@ -89,3 +89,21 @@ body:has(.admin-shell) footer .max-w-6xl { max-width: none; }
 @keyframes ek-shimmer { 0% { background-position: 100% 0; } 100% { background-position: 0 0; } }
 .ek-sk { background: linear-gradient(90deg, #eceff1 25%, #f7f8f9 40%, #eceff1 65%); background-size: 300% 100%; animation: ek-shimmer 1.4s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .ek-sk { animation: none; } }
+
+/* Little walking Santa on the checkout (components/SantaLoader.tsx). --sp scales the speed (below 1 = faster). */
+@keyframes ek-sw-bob { from { transform: translateY(0); } to { transform: translateY(-2px); } }
+@keyframes ek-sw-a { from { transform: rotate(-32deg); } to { transform: rotate(32deg); } }
+@keyframes ek-sw-b { from { transform: rotate(32deg); } to { transform: rotate(-32deg); } }
+@keyframes ek-sw-arm { from { transform: rotate(35deg); } to { transform: rotate(-35deg); } }
+@keyframes ek-sw-sack { from { transform: rotate(-4deg); } to { transform: rotate(5deg); } }
+@keyframes ek-lane-x { 0% { left: 0; } 47% { left: calc(100% - var(--w)); } 50% { left: calc(100% - var(--w)); } 97% { left: 0; } 100% { left: 0; } }
+@keyframes ek-lane-flip { 0%, 47% { transform: scaleX(1); } 50%, 97% { transform: scaleX(-1); } 100% { transform: scaleX(1); } }
+.ek-sw { animation: ek-sw-bob calc(.3s * var(--sp, 1)) ease-in-out infinite alternate; }
+.ek-sw-a, .ek-sw-b, .ek-sw-arm, .ek-sw-sack { transform-box: fill-box; }
+.ek-sw-a { transform-origin: 50% 5%; animation: ek-sw-a calc(.3s * var(--sp, 1)) ease-in-out infinite alternate; }
+.ek-sw-b { transform-origin: 50% 5%; animation: ek-sw-b calc(.3s * var(--sp, 1)) ease-in-out infinite alternate; }
+.ek-sw-arm { transform-origin: 50% 8%; animation: ek-sw-arm calc(.3s * var(--sp, 1)) ease-in-out infinite alternate; }
+.ek-sw-sack { transform-origin: 80% 15%; animation: ek-sw-sack calc(.3s * var(--sp, 1)) ease-in-out infinite alternate; }
+.ek-lane-walker { position: absolute; bottom: 0; left: 0; animation: ek-lane-x var(--dur, 20s) linear infinite; }
+.ek-lane-flip { animation: ek-lane-flip var(--dur, 20s) linear infinite; }
+@media (prefers-reduced-motion: reduce) { .ek-sw, .ek-sw-a, .ek-sw-b, .ek-sw-arm, .ek-sw-sack, .ek-lane-walker, .ek-lane-flip { animation: none; } }

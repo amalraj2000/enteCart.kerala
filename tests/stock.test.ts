@@ -92,3 +92,20 @@ describe("cancellation and welcome voucher", () => {
     expect(await welcomeEligible(c, 99)).toBe(false);
   });
 });
+
+describe("shop settings switches", () => {
+  it("Santa switch: anything but off means on, '0' or false means off", async () => {
+    const { cleanSettings } = await import("@/lib/validate");
+    expect(cleanSettings({}).santa_mascot).toBe("1");
+    expect(cleanSettings({ santa_mascot: "1" }).santa_mascot).toBe("1");
+    expect(cleanSettings({ santa_mascot: "0" }).santa_mascot).toBe("0");
+    expect(cleanSettings({ santa_mascot: false }).santa_mascot).toBe("0");
+  });
+  it("Maveli switch is opt-in: only '1' or true turns it on", async () => {
+    const { cleanSettings } = await import("@/lib/validate");
+    expect(cleanSettings({}).maveli_mascot).toBe("0");
+    expect(cleanSettings({ maveli_mascot: "0" }).maveli_mascot).toBe("0");
+    expect(cleanSettings({ maveli_mascot: "1" }).maveli_mascot).toBe("1");
+    expect(cleanSettings({ maveli_mascot: true }).maveli_mascot).toBe("1");
+  });
+});

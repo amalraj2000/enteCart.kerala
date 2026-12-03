@@ -252,6 +252,8 @@ export const cleanSettings = (b: Record<string, unknown>) => ({
   show_best_sellers: b.show_best_sellers === "0" || b.show_best_sellers === false ? "0" : "1",
   show_highlights: b.show_highlights === "0" || b.show_highlights === false ? "0" : "1",
   welcome_voucher: b.welcome_voucher === "0" || b.welcome_voucher === false ? "0" : "1",
+  santa_mascot: b.santa_mascot === "0" || b.santa_mascot === false ? "0" : "1",
+  maveli_mascot: b.maveli_mascot === "1" || b.maveli_mascot === true ? "1" : "0", // opt-in: only on when the owner switches it on
   theme_color: str(b.theme_color),
 });
 export function validateSettings(v: ReturnType<typeof cleanSettings>): Errors {

@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { track } from "@/lib/track";
+import { SantaWalker } from "@/components/SantaLoader";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useApp } from "@/components/Providers";
@@ -54,8 +55,9 @@ function Checkout() {
   const [stockOk, setStockOk] = useState<boolean | null>(null); // null = still checking live stock, false = couldn't check
   const [welcome, setWelcome] = useState<number | null>(null); // ₹ off the first order, when this customer still has the voucher
   const [useWelcome, setUseWelcome] = useState(false);
+  const [mascot, setMascot] = useState<"santa" | "maveli" | null>(null); // the owner's festive switches (Admin → Settings → Festive); none until we know, so nothing flashes. Maveli wins if both are on.
   const [onlineOk, setOnlineOk] = useState(false); // owner's switch (Admin → Payments) + Razorpay configured
-  useEffect(() => { fetch("/api/payments/status", { cache: "no-store" }).then((r) => r.json()).then((d) => { setOnlineOk(!!d.online); if (!d.online) setMethod("cod"); }).catch(() => {}); }, []);
+  useEffect(() => { fetch("/api/payments/status", { cache: "no-store" }).then((r) => r.json()).then((d) => { setMascot(d.maveli ? "maveli" : d.santa ? "santa" : null); setOnlineOk(!!d.online); if (!d.online) setMethod("cod"); }).catch(() => {}); }, []);
 
   useEffect(() => { if (user) fetch("/api/orders/welcome", { cache: "no-store" }).then((r) => r.json()).then((d) => setWelcome(d.eligible ? Number(d.amount) : null)).catch(() => {}); }, [user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -333,7 +335,10 @@ function Checkout() {
             </div>
           )}
           <div className="h-16 md:hidden" aria-hidden />
-          <div className="fixed inset-x-0 bottom-0 z-40 border-t border-gray-200 bg-white/95 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 backdrop-blur md:static md:z-auto md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none">
+          <div className="fixed inset-x-0 bottom-0 z-40 border-t border-gray-200 bg-white/95 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 backdrop-blur md:relative md:z-auto md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none">
+            {mascot && <div className="pointer-events-none absolute inset-x-4 bottom-full md:inset-x-0">{/* Santa / Maveli walks along the top of the button (owner's switches: Admin → Settings → Festive) */}
+              <SantaWalker kind={mascot} dur={busy ? 5 : 12} speed={busy ? 0.55 : 1} bubble={busy ? "Placing your order…" : problems.length ? "Check your cart" : step === 1 ? (mascot === "maveli" ? "ഓണാശംസകൾ!" : "Tap Continue!") : "Almost there!"} />
+            </div>}
             {step === 1 ? (
               <>
                 <p className="mb-1.5 hidden text-center text-xs text-gray-500 md:block">Clicking “Continue” will not deduct any money</p>
