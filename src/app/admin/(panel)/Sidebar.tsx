@@ -28,10 +28,9 @@ const LINKS: [string, string, string, boolean?, boolean?][] = [
   ["/admin/categories", "Categories", "tag"],
   ["/admin/products", "Products", "box"],
   ["/admin/orders", "Orders", "receipt"],
-  ["/admin/inbox-orders", "Inbox Orders", "inbox", true, true], // owner-only, switchable in Settings
   ["/admin/reviews", "Reviews", "star"],
   ["/admin/banners", "Banners", "image"],
-  ["/admin/users", "Users", "users"],
+  ["/admin/users", "Customers", "users"],
   ["/admin/payments", "Payments", "card", true], // owner-only
   ["/admin/admins", "Admins", "shield", true], // owner-only
   ["/admin/settings", "Settings", "gear", true], // owner-only
@@ -47,7 +46,7 @@ export default function Sidebar({ role, inbox }: { role: "admin" | "subadmin"; i
       <div ref={bar} className="card flex gap-1 overflow-x-auto p-2 [scrollbar-width:none] md:sticky md:top-24 md:flex-col md:overflow-visible">
         <p className="hidden px-3 pb-2 pt-1 text-xs font-bold uppercase tracking-wider text-gray-400 md:block">{role === "admin" ? "Super admin panel" : "Sub admin panel"}</p>
         {LINKS.filter(([, , , ownerOnly, switchable]) => (!ownerOnly || role === "admin") && (!switchable || inbox)).map(([href, label, icon]) => {
-          const active = href === "/admin" ? path === href : path.startsWith(href);
+          const active = href === "/admin" ? path === href : path.startsWith(href) || (href === "/admin/orders" && path.startsWith("/admin/inbox-orders")); // inbox orders live under Orders
           return (
             <Link key={href} href={href} aria-current={active ? "page" : undefined}
               className={`flex min-w-[4.75rem] shrink-0 flex-col items-center justify-center gap-1 rounded-lg px-2 py-2.5 text-center text-xs font-medium transition md:min-w-0 md:flex-row md:justify-start md:gap-3 md:px-3 md:py-2 md:text-sm ${active ? "bg-brand-600 text-white shadow-sm" : "text-gray-700 hover:bg-brand-50"}`}>

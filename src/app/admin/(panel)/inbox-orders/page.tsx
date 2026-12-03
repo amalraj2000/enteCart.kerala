@@ -49,5 +49,5 @@ export default async function InboxOrdersPage({ searchParams }: { searchParams: 
   const products: PickProduct[] = (await c.execute("SELECT id, title, price, image_url, stock FROM products WHERE status = 'active' ORDER BY title LIMIT 500")).rows
     .map((p) => ({ id: Number(p.id), title: String(p.title), price: Number(p.price), image_url: String(p.image_url || ""), stock: Number(p.stock) }));
 
-  return <InboxManager orders={orders} pi={pi} summary={summary} products={products} filters={{ q, status, source, pay, from, to, sort }} />;
+  return <InboxManager orders={orders} pi={pi} summary={summary} products={products} filters={{ q, status, source, pay, from, to, sort }} openNew={sp.new === "1"} />;
 }

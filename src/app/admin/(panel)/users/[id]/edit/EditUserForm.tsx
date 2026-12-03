@@ -33,7 +33,7 @@ export default function EditUserForm({ user, owner }: { user: U; owner: boolean 
     const r = await fetch(`/api/admin/users/${user.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     setBusy(false);
     if (!r.ok) return toast.error((await r.json().catch(() => ({}))).error || "Could not save");
-    toast.success("User updated");
+    toast.success("Customer updated");
     router.push("/admin/users"); router.refresh();
   }
 
@@ -47,7 +47,7 @@ export default function EditUserForm({ user, owner }: { user: U; owner: boolean 
 
   return (
     <form onSubmit={save} noValidate className="card max-w-lg space-y-4 p-5">
-      <div><h1 className="text-xl font-bold">Edit user <span className="text-base font-medium text-gray-400">#{user.id}</span></h1><p className="text-sm text-gray-500">Registered {user.created_at}</p></div>
+      <div><h1 className="text-xl font-bold">Edit customer <span className="text-base font-medium text-gray-400">#{user.id}</span></h1><p className="text-sm text-gray-500">Registered {user.created_at}</p></div>
       {!owner && <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">Sub admins can only change the status, and only to Inactive. The super admin can edit everything.</p>}
       {field("name", "Name", { maxLength: 50, placeholder: "Customer name" })}
       {field("email", "Email (login)", { type: "email", maxLength: 100, placeholder: "name@gmail.com", autoComplete: "off" })}

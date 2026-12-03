@@ -9,11 +9,11 @@ import OrdersView from "./OrdersView";
 
 export const dynamic = "force-dynamic";
 
-export default async function AdminOrders({ searchParams }: { searchParams: Promise<{ page?: string; status?: string; date?: string; month?: string; q?: string }> }) {
+export default async function AdminOrders({ searchParams }: { searchParams: Promise<{ page?: string; status?: string; date?: string; month?: string; q?: string; src?: string }> }) {
   const sp = await searchParams;
   const me = await requireAdmin(); // the layout already guarantees staff
   const c = await db();
-  const { status, q, today, range, where, dateArgs, withInbox, iWhere, iArgs, all, allArgs } = await buildOrderFilter(c, me.role, sp); // same filters as the CSV export
+  const { status, q, src, today, range, where, dateArgs, withInbox, iWhere, iArgs, all, allArgs } = await buildOrderFilter(c, me.role, sp); // same filters as the CSV export
 
   const counts: Record<string, number> = { All: 0 };
   for (const r of (await c.execute({ sql: `SELECT status, COUNT(*) AS n FROM (${all}) GROUP BY status`, args: allArgs })).rows) {
@@ -40,5 +40,5 @@ export default async function AdminOrders({ searchParams }: { searchParams: Prom
     items: iItems.filter((i) => Number(i.order_id) === Number(r.id)).map((i) => ({ title: String(i.title), qty: Number(i.qty), image_url: String(i.image_url || "") })),
   }]));
   const orders = page.map((r) => (r.k === "w" ? wOrders.get(r.id) : iOrders.get(r.id))).filter((o) => !!o) as unknown as Parameters<typeof OrdersView>[0]["orders"];
-  return <OrdersView orders={orders} counts={counts} status={status} pi={pi} scoped={me.role !== "admin"} range={range} q={q} hasInbox={withInbox} sales={sales} today={today} yesterday={istDay(-1)} thisMonth={istMonth()} />;
+  return <OrdersView orders={orders} counts={counts} status={status} pi={pi} scoped={me.role !== "admin"} range={range} q={q} src={src} hasInbox={withInbox} sales={sales} today={today} yesterday={istDay(-1)} thisMonth={istMonth()} />;
 }

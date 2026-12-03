@@ -35,7 +35,7 @@ export default async function UserDetail({ params }: { params: Promise<{ id: str
 
   return (
     <div className="space-y-6">
-      <Link href="/admin/users" className="text-sm font-medium text-brand-700 hover:underline">← Back to users</Link>
+      <Link href="/admin/users" className="text-sm font-medium text-brand-700 hover:underline">← Back to customers</Link>
 
       <section className="card flex flex-col gap-5 p-4 sm:flex-row sm:flex-wrap sm:items-center sm:p-6">
         <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-brand-600 text-2xl font-bold text-white ring-4 ring-brand-100 sm:h-20 sm:w-20 sm:text-3xl">{u.avatar ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={u.avatar} alt="" className="h-full w-full rounded-full object-cover" /> : String(title)[0].toUpperCase()}</div>
@@ -45,7 +45,7 @@ export default async function UserDetail({ params }: { params: Promise<{ id: str
             {u.role === "admin" ? <span className="rounded-full bg-brand-600 px-3 py-1 text-xs font-semibold text-white">Super admin</span> : <span className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${badge[u.status]}`}>{u.status}</span>}
           </div>
           <dl className="mt-3 grid gap-x-8 gap-y-1.5 text-sm sm:grid-cols-2">
-            <div className="flex gap-2"><dt className="text-gray-500">User ID</dt><dd className="font-medium">#{u.id}</dd></div>
+            <div className="flex gap-2"><dt className="text-gray-500">Customer ID</dt><dd className="font-medium">#{u.id}</dd></div>
             <div className="flex gap-2"><dt className="text-gray-500">Name</dt><dd className="font-medium">{u.name || "—"}</dd></div>
             <div className="flex gap-2"><dt className="text-gray-500">Email</dt><dd className="font-medium break-all">{u.email || "—"}</dd></div>
             <div className="flex gap-2"><dt className="text-gray-500">Phone</dt><dd className="font-medium">{u.phone || "—"}</dd></div>

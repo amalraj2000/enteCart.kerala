@@ -77,13 +77,13 @@ export default function AdminsManager({ admins, pi, meId }: { admins: A[]; pi: P
         <form onSubmit={create} noValidate className="card max-w-lg space-y-4 p-5">
           <label className="block text-sm font-medium">Role<Req />
             <select className="input mt-1" value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })}>
-              <option value="subadmin">Sub admin — manages products, orders, users…</option>
+              <option value="subadmin">Sub admin — manages products, orders, customers…</option>
               <option value="admin">Super admin — full access</option>
             </select>
           </label>
           <p className={`rounded-lg p-3 text-sm ${form.role === "admin" ? "bg-amber-50 text-amber-900" : "bg-brand-50 text-brand-900"}`}>
             {form.role === "admin"
-              ? <>A <b>super admin</b> has full control: Admins, Settings, Payments and refunds, deleting users — everything. Only give this to someone you fully trust.</>
+              ? <>A <b>super admin</b> has full control: Admins, Settings, Payments and refunds, deleting customers — everything. Only give this to someone you fully trust.</>
               : <>A sub admin can manage everything in the admin area <b>except the Admins, Settings and Payments menus</b>. They log in from the normal login box with the details below.</>}
           </p>
           <label className="block text-sm font-medium">Name<Req />

@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import IconBtn from "@/components/IconBtn";
 import StatusSelect from "../orders/StatusSelect";
 import Img from "@/components/Img";
@@ -35,9 +36,9 @@ const Badge = ({ v }: { v: string }) => <span className={`whitespace-nowrap roun
 const dmy = (d: string) => (/^\d{4}-\d{2}-\d{2}$/.test(d) ? new Date(d + "T00:00:00Z").toLocaleDateString("en-IN", { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" }) : d);
 const SRC_ICON: Record<string, string> = { Instagram: "", Facebook: "", WhatsApp: "", Other: "" };
 
-export default function InboxManager({ orders, pi, summary, products, filters }: { orders: InboxOrder[]; pi: PageInfo; summary: Summary; products: PickProduct[]; filters: Filters }) {
+export default function InboxManager({ orders, pi, summary, products, filters, openNew = false }: { orders: InboxOrder[]; pi: PageInfo; summary: Summary; products: PickProduct[]; filters: Filters; openNew?: boolean }) {
   const router = useRouter();
-  const [modal, setModal] = useState<Modal>(null);
+  const [modal, setModal] = useState<Modal>(openNew ? { kind: "form" } : null); // "+ Add order" on the Orders page lands here with the form open
   const [busy, setBusy] = useState<number | null>(null);
   const [f, setF] = useState(filters);
   const cur = modal && "id" in modal && modal.id ? orders.find((o) => o.id === modal.id) : undefined;
@@ -75,7 +76,7 @@ export default function InboxManager({ orders, pi, summary, products, filters }:
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div><h1 className="text-xl font-bold">Inbox Orders</h1><p className="text-sm text-gray-500">Orders received on Instagram, Facebook, WhatsApp or other messages.</p></div>
+        <div><Link href="/admin/orders" className="text-sm font-medium text-brand-700 hover:underline">← Back to all orders</Link><h1 className="text-xl font-bold">Instagram / WhatsApp orders</h1><p className="text-sm text-gray-500">Orders received on Instagram, Facebook, WhatsApp or other messages.</p></div>
         <div className="flex flex-wrap gap-2"><a className="btn-outline" download href={`/api/admin/inbox-orders/export?${new URLSearchParams(Object.fromEntries(Object.entries(filters).filter(([, v]) => v)))}`}>Export CSV</a><button className="btn-primary" onClick={() => setModal({ kind: "form" })}>+ Add Inbox Order</button></div>
       </div>
 

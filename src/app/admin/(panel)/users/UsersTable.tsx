@@ -16,8 +16,8 @@ export default function UsersTable({ users, pi, staffRole }: { users: U[]; pi: P
   async function remove(u: U) {
     if (!confirm(`Permanently delete ${label(u)}? This cannot be undone.`)) return;
     const r = await fetch(`/api/admin/users/${u.id}`, { method: "DELETE" });
-    if (!r.ok) return toast.error("Could not delete user");
-    toast.success("User deleted");
+    if (!r.ok) return toast.error("Could not delete customer");
+    toast.success("Customer deleted");
     router.refresh();
   }
 
@@ -37,9 +37,9 @@ export default function UsersTable({ users, pi, staffRole }: { users: U[]; pi: P
 
   return (
     <div className="space-y-4">
-      <h1 className="text-xl font-bold">Users ({pi.total})</h1>
+      <h1 className="text-xl font-bold">Customers ({pi.total})</h1>
 
-      {/* Phones: one card per user */}
+      {/* Phones: one card per customer */}
       <ul className="space-y-3 md:hidden">
         {users.map((u) => (
           <li key={u.id} className="card p-4">
@@ -52,7 +52,7 @@ export default function UsersTable({ users, pi, staffRole }: { users: U[]; pi: P
               </div>
               <Status u={u} />
             </div>
-            <p className="mt-2 text-xs text-gray-400">User #{u.id} · Registered {u.created_at}</p>
+            <p className="mt-2 text-xs text-gray-400">Customer #{u.id} · Registered {u.created_at}</p>
             <div className={`mt-3 grid gap-2 ${owner ? "grid-cols-2" : "grid-cols-1"}`}><Actions u={u} cls="w-full" /></div>
           </li>
         ))}

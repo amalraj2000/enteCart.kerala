@@ -27,19 +27,28 @@ import type { PageInfo } from "@/lib/paginate";
 
 const dot: Record<string, string> = { Placed: "bg-amber-400", Confirmed: "bg-amber-500", Shipped: "bg-blue-500", Delivered: "bg-green-500", Cancelled: "bg-red-500" };
 
-export default function OrdersView({ orders, counts, status, pi, scoped = false, range, q = "", hasInbox = false, sales, today, yesterday, thisMonth }: { orders: (FullOrder & { editable?: boolean; kind?: string })[]; counts: Record<string, number>; status: string; pi: PageInfo; scoped?: boolean; range: Range; q?: string; hasInbox?: boolean; sales: number; today: string; yesterday: string; thisMonth: string }) {
+export default function OrdersView({ orders, counts, status, pi, scoped = false, range, q = "", src = "", hasInbox = false, sales, today, yesterday, thisMonth }: { orders: (FullOrder & { editable?: boolean; kind?: string })[]; counts: Record<string, number>; status: string; pi: PageInfo; scoped?: boolean; range: Range; q?: string; src?: string; hasInbox?: boolean; sales: number; today: string; yesterday: string; thisMonth: string }) {
   const dateParam: Record<string, string> = range.kind === "all" ? { date: "all" } : range.kind === "month" ? { month: range.value } : { date: range.value };
-  const href = (s: string, page = 1) => `/admin/orders?${new URLSearchParams({ ...dateParam, ...(s !== "All" ? { status: s } : {}), ...(q ? { q } : {}), ...(page > 1 ? { page: String(page) } : {}) })}`;
+  const href = (s: string, page = 1) => `/admin/orders?${new URLSearchParams({ ...dateParam, ...(s !== "All" ? { status: s } : {}), ...(q ? { q } : {}), ...(src ? { src } : {}), ...(page > 1 ? { page: String(page) } : {}) })}`;
   const title = range.kind === "all" ? "All dates" : range.kind === "month" ? longMonth(range.value) : range.value === today ? `Today · ${longDay(range.value)}` : longDay(range.value);
   return (
     <div className="space-y-4">
-      <div><h1 className="text-xl font-bold">Orders <span className="text-base font-medium text-gray-500">— {title}</span></h1>{scoped && <p className="text-sm text-gray-500">You can view every order, but change the status only of orders that include products you added.</p>}</div>
-      <SearchBox path="/admin/orders" q={q} params={{ ...dateParam, ...(status !== "All" ? { status } : {}) }} placeholder="Search order no, customer name, phone or email" />
-      <DateFilter q={q} range={range} today={today} yesterday={yesterday} thisMonth={thisMonth} status={status} />
+      <div className="flex flex-wrap items-start justify-between gap-2"><div><h1 className="text-xl font-bold">Orders <span className="text-base font-medium text-gray-500">— {title}</span></h1>{scoped && <p className="text-sm text-gray-500">You can view every order, but change the status only of orders that include products you added.</p>}</div> {hasInbox && <Link href="/admin/inbox-orders?new=1" className="btn-primary">+ Add Instagram / WhatsApp order</Link>}</div>
+      <SearchBox path="/admin/orders" q={q} params={{ ...dateParam, ...(status !== "All" ? { status } : {}), ...(src ? { src } : {}) }} placeholder="Search order no, customer name, phone or email" />
+      <DateFilter q={q} range={range} today={today} yesterday={yesterday} thisMonth={thisMonth} status={status} src={src} />
       <div className="flex flex-wrap items-center justify-between gap-2">
       <p className="text-sm text-gray-600"><b>{counts.All ?? 0}</b> order{counts.All === 1 ? "" : "s"} · Sales <b className="text-brand-700">{inr(sales)}</b> <span className="text-xs text-gray-400">(excludes cancelled and unpaid online orders)</span></p>
       <ExportDialog today={today} yesterday={yesterday} thisMonth={thisMonth} hasInbox={hasInbox} />
       </div>
+      {hasInbox && (
+        <div className="flex flex-wrap items-center gap-2" aria-label="Order source">
+          <span className="text-xs font-semibold uppercase tracking-wide text-gray-400">Source</span>
+          {[["", "All sources"], ["website", "Website"], ["Instagram", "Instagram"], ["WhatsApp", "WhatsApp"], ["Facebook", "Facebook"], ["Other", "Other"]].map(([v, label]) => (
+            <Link key={v || "all"} href={`/admin/orders?${new URLSearchParams({ ...dateParam, ...(status !== "All" ? { status } : {}), ...(q ? { q } : {}), ...(v ? { src: v } : {}) })}`}
+              className={`rounded-full border px-3 py-1 text-sm ${src === v ? "border-purple-600 bg-purple-600 text-white" : "bg-white hover:bg-purple-50"}`}>{label}</Link>
+          ))}
+        </div>
+      )}
       <div className="flex flex-wrap gap-2">
         {["All", ...ORDER_STATUSES].map((s) => (
           <Link key={s} href={href(s)} className={`flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm ${status === s ? "border-brand-600 bg-brand-600 text-white" : "bg-white hover:bg-brand-50"}`}>

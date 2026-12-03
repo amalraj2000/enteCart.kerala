@@ -50,14 +50,14 @@ export default function EditAdminForm({ admin }: { admin: A }) {
       <div><h1 className="text-xl font-bold">Edit admin <span className="text-base font-medium text-gray-400">#{admin.id}</span></h1><p className="text-sm text-gray-500">Added {admin.created_at}</p></div>
       <label className="block text-sm font-medium">Role
         <select className="input mt-1" value={f.role} onChange={(e) => setF({ ...f, role: e.target.value })}>
-          <option value="subadmin">Sub admin — manages products, orders, users…</option>
+          <option value="subadmin">Sub admin — manages products, orders, customers…</option>
           <option value="admin">Super admin — full access</option>
         </select>
       </label>
       {needsConfirm && (
         <div className="space-y-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
           <p>{f.role === admin.role ? <>You are changing a <b>super admin</b>&apos;s login details, status or password.</> : f.role === "admin"
-            ? <>You are making this person a <b>super admin</b>: full control of Admins, Settings, Payments and refunds, and deleting users.</>
+            ? <>You are making this person a <b>super admin</b>: full control of Admins, Settings, Payments and refunds, and deleting customers.</>
             : <>You are making this person a <b>sub admin</b>: they lose access to Admins, Settings and Payments straight away.</>}</p>
           <label className="block font-medium">Your own password (to confirm)<Req />
             <input className={`input mt-1 ${errs.confirm_password ? "!border-red-500" : ""}`} type="password" maxLength={72} autoComplete="current-password" value={f.confirm_password} onChange={(e) => setF({ ...f, confirm_password: e.target.value })} />

@@ -14,7 +14,7 @@ export default async function EditUser({ params }: { params: Promise<{ id: strin
   if (!u || u.role !== "user") notFound(); // staff accounts are edited under Admins
   return (
     <div className="space-y-4">
-      <Link href="/admin/users" className="text-sm font-medium text-brand-700 hover:underline">← Back to users</Link>
+      <Link href="/admin/users" className="text-sm font-medium text-brand-700 hover:underline">← Back to customers</Link>
       <EditUserForm
         user={{ id: Number(u.id), name: String(u.name || ""), email: u.email ? String(u.email) : "", phone: u.phone ? String(u.phone) : "", status: String(u.status), created_at: String(u.created_at) }}
         owner={me.role === "admin"} />
