@@ -1,4 +1,5 @@
 "use client";
+import FullScreen from "@/components/FullScreen";
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -28,8 +29,8 @@ export default function EditCategoryForm({ category }: { category: { id: number;
   }
 
   return (
-    <form onSubmit={save} noValidate className="card max-w-lg space-y-4 p-5">
-      <div><h1 className="text-xl font-bold">Edit category</h1><p className="text-sm text-gray-500">{category.count} product{category.count === 1 ? "" : "s"} in this category</p></div>
+    <FullScreen title={"Edit category"} subtitle={`${category.count} product${category.count === 1 ? "" : "s"} in this category`} closeHref="/admin/categories" backLabel="Back to categories">
+    <form onSubmit={save} noValidate className="card space-y-4 p-5">
       <label className="block text-sm font-medium">Category name<Req />
         <input className={`input mt-1 ${err ? "!border-red-500" : ""}`} maxLength={CATEGORY_NAME_MAX} value={name} onChange={(e) => setName(e.target.value)} autoFocus />
         <FieldError msg={err ?? undefined} />
@@ -45,5 +46,6 @@ export default function EditCategoryForm({ category }: { category: { id: number;
         <Link href="/admin/categories" className="btn border">Cancel</Link>
       </div>
     </form>
+    </FullScreen>
   );
 }

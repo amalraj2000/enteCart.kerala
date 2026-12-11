@@ -1,4 +1,5 @@
 "use client";
+import FullScreen from "@/components/FullScreen";
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -46,8 +47,8 @@ export default function EditUserForm({ user, owner }: { user: U; owner: boolean 
   );
 
   return (
-    <form onSubmit={save} noValidate className="card max-w-lg space-y-4 p-5">
-      <div><h1 className="text-xl font-bold">Edit customer <span className="text-base font-medium text-gray-400">#{user.id}</span></h1><p className="text-sm text-gray-500">Registered {user.created_at}</p></div>
+    <FullScreen title={`Edit customer #${user.id}`} subtitle={`Registered ${user.created_at}`} closeHref="/admin/users" backLabel="Back to customers">
+    <form onSubmit={save} noValidate className="card space-y-4 p-5">
       {!owner && <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">Sub admins can only change the status, and only to Inactive. The super admin can edit everything.</p>}
       {field("name", "Name", { maxLength: 50, placeholder: "Customer name" })}
       {field("email", "Email (login)", { type: "email", maxLength: 100, placeholder: "name@gmail.com", autoComplete: "off" })}
@@ -63,5 +64,6 @@ export default function EditUserForm({ user, owner }: { user: U; owner: boolean 
         <Link href={`/admin/users/${user.id}`} className="btn-outline ml-auto">View orders & addresses</Link>
       </div>
     </form>
+    </FullScreen>
   );
 }

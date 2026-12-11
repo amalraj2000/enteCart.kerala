@@ -1,4 +1,5 @@
 "use client";
+import FullScreen from "@/components/FullScreen";
 import IconBtn from "@/components/IconBtn";
 import { largeSrc } from "@/lib/imgSrc";
 import { useRef, useState } from "react";
@@ -74,12 +75,8 @@ export default function BannerManager({ banners, isOwner = true }: { banners: Ba
 
   if (open)
     return (
-      <div className="space-y-4">
-        <div className="flex items-center gap-3">
-          <button type="button" className="text-sm font-medium text-brand-700 hover:underline" onClick={() => setOpen(false)} disabled={uploading}>← Back to banners</button>
-          <h1 className="text-xl font-bold">{editing ? "Edit banner" : "Add banner"}</h1>
-        </div>
-        <form onSubmit={save} noValidate className="card grid max-w-3xl gap-3 p-5">
+      <FullScreen title={editing ? "Edit banner" : "Add banner"} backLabel="Back to banners" onClose={() => setOpen(false)} busy={uploading}>
+        <form onSubmit={save} noValidate className="card grid gap-3 p-5">
           <div>
             <label className="mb-1 block text-xs font-semibold text-gray-500">Banner image <span className="font-normal">(optional — wide image, e.g. 1600×500. Without one, a green background is used)</span></label>
             <div className="relative h-36 overflow-hidden rounded-xl border bg-gradient-to-r from-brand-700 to-brand-500 sm:h-44">
@@ -127,7 +124,7 @@ export default function BannerManager({ banners, isOwner = true }: { banners: Ba
             <button type="button" className="btn border" onClick={() => setOpen(false)} disabled={uploading}>Cancel</button>
           </div>
         </form>
-      </div>
+      </FullScreen>
     );
 
   return (

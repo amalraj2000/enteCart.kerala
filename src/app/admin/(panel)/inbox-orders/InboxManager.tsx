@@ -1,4 +1,5 @@
 "use client";
+import FullScreen from "@/components/FullScreen";
 import Link from "next/link";
 import IconBtn from "@/components/IconBtn";
 import StatusSelect from "../orders/StatusSelect";
@@ -168,6 +169,7 @@ export default function InboxManager({ orders, pi, summary, products, filters, o
 }
 
 function Dialog({ title, onClose, children, wide }: { title: string; onClose: () => void; children: React.ReactNode; wide?: boolean }) {
+  if (wide) return <FullScreen title={title} backLabel="Back to orders" onClose={onClose}>{children}</FullScreen>;
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   useEffect(() => {

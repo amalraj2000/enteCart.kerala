@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/session";
@@ -14,9 +13,8 @@ export default async function EditCategory({ params }: { params: Promise<{ id: s
   if (!r) notFound();
   if (!canEditRow(me, r.created_by)) redirect("/admin/categories"); // sub admins edit only their own
   return (
-    <div className="space-y-4">
-      <Link href="/admin/categories" className="text-sm font-medium text-brand-700 hover:underline">← Back to categories</Link>
+    <>
       <EditCategoryForm category={{ id: Number(r.id), name: String(r.name), status: String(r.status || "active"), count: Number(r.count) }} />
-    </div>
+    </>
   );
 }

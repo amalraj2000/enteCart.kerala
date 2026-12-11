@@ -50,7 +50,7 @@ export default function AccountPage() {
   const Message = ({ m }: { m: Msg }) => m && <p className={`text-sm ${m.ok ? "text-brand-700" : "text-red-600"}`}>{m.text}</p>;
 
   return (
-    <div className="max-w-2xl">
+    <div>
       <h1 className="mb-4 text-xl font-bold">My Account</h1>
       <div className="mb-4 flex gap-1 border-b">
         {([["profile", "Profile"], ["password", "Change Password"]] as const).map(([k, l]) => (
@@ -84,7 +84,7 @@ export default function AccountPage() {
           <button className="btn-primary" disabled={busy}>{busy ? "Saving…" : "Save"}</button>
         </form>
       ) : (
-        <form onSubmit={savePassword} noValidate className="card max-w-md space-y-4 p-6">
+        <form onSubmit={savePassword} noValidate className="card space-y-4 p-6">
           {(["currentPassword", "newPassword", "confirmPassword"] as const).map((k) => (
             <label key={k} className="block text-sm font-medium">
               {k === "currentPassword" ? "Current password" : k === "newPassword" ? "New password" : "Confirm new password"}<Req />

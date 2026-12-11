@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { requireSuperAdmin } from "@/lib/session";
@@ -14,9 +13,8 @@ export default async function EditAdmin({ params }: { params: Promise<{ id: stri
   if (!a || (a.role !== "subadmin" && a.role !== "admin")) notFound();
   if (Number(a.id) === me.id) redirect("/admin/admins");
   return (
-    <div className="space-y-4">
-      <Link href="/admin/admins" className="text-sm font-medium text-brand-700 hover:underline">← Back to admins</Link>
+    <>
       <EditAdminForm admin={{ id: Number(a.id), role: String(a.role), name: String(a.name || ""), vendor_name: String(a.vendor_name || ""), email: a.email ? String(a.email) : "", phone: a.phone ? String(a.phone) : "", status: String(a.status), created_at: String(a.created_at) }} />
-    </div>
+    </>
   );
 }

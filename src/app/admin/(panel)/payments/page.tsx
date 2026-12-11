@@ -45,7 +45,7 @@ export default async function Payments({ searchParams }: { searchParams: Promise
       {rows.length === 0 ? <div className="card p-10 text-center text-gray-500">No payments here yet.</div> : (
         <div className="card overflow-x-auto">
           <table className="rtable w-full min-w-[860px] text-left text-sm">
-            <thead className="bg-gray-50 text-xs uppercase text-gray-500"><tr>
+            <thead className="border-b bg-gray-50 text-xs uppercase tracking-wide text-gray-500"><tr>
               <th className="p-3">Order</th><th className="p-3">Customer</th><th className="p-3">Amount</th><th className="p-3">Method</th><th className="p-3">Razorpay IDs</th><th className="p-3">Status</th><th className="p-3">Date</th><th className="p-3" />
             </tr></thead>
             <tbody className="divide-y">

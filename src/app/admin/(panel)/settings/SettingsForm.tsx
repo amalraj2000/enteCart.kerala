@@ -45,7 +45,7 @@ export default function SettingsForm({ initial }: { initial: Settings }) {
   }
 
   return (
-    <form onSubmit={save} noValidate className="card max-w-2xl space-y-4 p-6">
+    <form onSubmit={save} noValidate className="card space-y-4 p-6">
       <div><h1 className="text-xl font-bold">Shop details</h1><p className="text-sm text-gray-500">Shown in the website footer, About and Contact pages. Leave a field empty to hide it.</p></div>
       {FIELDS.map(([k, label, ph, kind, hint]) => (
         <label key={k} className="block text-sm font-medium">{label}

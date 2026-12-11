@@ -1,4 +1,5 @@
 "use client";
+import FullScreen from "@/components/FullScreen";
 import SearchBox from "@/components/SearchBox";
 import IconBtn from "@/components/IconBtn";
 import { useState } from "react";
@@ -17,6 +18,8 @@ export default function CategoriesManager({ categories, pi, q = "" }: { categori
   const router = useRouter();
   const [name, setName] = useState("");
   const [err, setErr] = useState<string | null>(null);
+  const [adding, setAdding] = useState(false);
+  const [busy, setBusy] = useState(false);
 
   async function call(url: string, method: string, body?: unknown) {
     const r = await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
@@ -27,9 +30,11 @@ export default function CategoriesManager({ categories, pi, q = "" }: { categori
     const n = cleanCategoryName(name), v = validateCategoryName(n);
     setErr(v);
     if (v) return;
+    setBusy(true);
     const r = await call("/api/admin/categories", "POST", { name: n });
+    setBusy(false);
     if (!r.ok) return toast.error(r.error || "Could not add category");
-    toast.success(`Category "${n}" added`); setName(""); router.refresh();
+    toast.success(`Category "${n}" added`); setName(""); setAdding(false); router.refresh();
   }
   async function del(c: Cat) {
     if (!confirm(`Delete "${c.name}"?${c.count ? ` Its ${c.count} product(s) will become uncategorised.` : ""}`)) return;
@@ -40,16 +45,25 @@ export default function CategoriesManager({ categories, pi, q = "" }: { categori
 
   return (
     <div className="space-y-4">
-      <h1 className="text-xl font-bold">Categories ({pi.total})</h1>
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="text-xl font-bold">Categories ({pi.total})</h1>
+        <button className="btn-primary shrink-0" onClick={() => { setName(""); setErr(null); setAdding(true); }}>+ Add category</button>
+      </div>
       <SearchBox path="/admin/categories" q={q} placeholder="Search categories by name" />
-      <form onSubmit={add} noValidate className="card p-4">
-        <label className="mb-1 block text-xs font-semibold text-gray-500">New category<Req /></label>
-        <div className="flex gap-2">
-          <input className={`input ${err ? "!border-red-500" : ""}`} placeholder="e.g. Sarees" maxLength={CATEGORY_NAME_MAX} value={name} onChange={(e) => setName(e.target.value)} />
-          <button className="btn-primary shrink-0">+ Add</button>
-        </div>
-        <FieldError msg={err ?? undefined} />
-      </form>
+      {adding && (
+        <FullScreen title="Add category" backLabel="Back to categories" onClose={() => setAdding(false)} busy={busy}>
+          <form onSubmit={add} noValidate className="card space-y-4 p-5">
+            <label className="block text-sm font-medium">Category name<Req />
+              <input className={`input mt-1 ${err ? "!border-red-500" : ""}`} placeholder="e.g. Sarees" maxLength={CATEGORY_NAME_MAX} value={name} onChange={(e) => setName(e.target.value)} autoFocus />
+              <FieldError msg={err ?? undefined} />
+            </label>
+            <div className="flex gap-2">
+              <button className="btn-primary" disabled={busy}>{busy ? "Saving…" : "Save"}</button>
+              <button type="button" className="btn border" onClick={() => setAdding(false)} disabled={busy}>Cancel</button>
+            </div>
+          </form>
+        </FullScreen>
+      )}
 
       <div className="card overflow-x-auto">
         <table className="rtable w-full min-w-[520px] text-left text-sm">

@@ -62,10 +62,10 @@ export default function UsersTable({ users, pi, staffRole }: { users: U[]; pi: P
       {/* Tablet / desktop: table */}
       <div className="card hidden overflow-x-auto md:block">
         <table className="rtable w-full text-left text-sm">
-          <thead className="bg-brand-50"><tr><th className="p-3">ID</th><th className="p-3">Name</th><th className="p-3">Email</th><th className="p-3">Phone</th><th className="p-3">Role / Status</th><th className="p-3">Registered</th><th className="p-3 text-right">Actions</th></tr></thead>
-          <tbody>
+          <thead className="border-b bg-gray-50 text-xs uppercase tracking-wide text-gray-500"><tr><th className="p-3">ID</th><th className="p-3">Name</th><th className="p-3">Email</th><th className="p-3">Phone</th><th className="p-3">Role / Status</th><th className="p-3">Registered</th><th className="p-3 text-right">Actions</th></tr></thead>
+          <tbody className="divide-y">
             {users.map((u) => (
-              <tr key={u.id} className="border-t">
+              <tr key={u.id}>
                 <td data-label="ID" className="p-3">{u.id}</td>
                 <td data-label="Name" className="p-3 font-medium"><Link href={`/admin/users/${u.id}`} className="hover:text-brand-700 hover:underline">{u.name || "—"}</Link></td>
                 <td data-label="Email" className="p-3 text-gray-700">{u.email || "—"}</td>

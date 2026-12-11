@@ -1,4 +1,5 @@
 "use client";
+import FullScreen from "@/components/FullScreen";
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -69,12 +70,8 @@ export default function AdminsManager({ admins, pi, meId }: { admins: A[]; pi: P
 
   if (adding)
     return (
-      <div className="space-y-4">
-        <div className="flex items-center gap-3">
-          <button type="button" className="text-sm font-medium text-brand-700 hover:underline" onClick={() => setAdding(false)}>← Back to admins</button>
-          <h1 className="text-xl font-bold">Add admin</h1>
-        </div>
-        <form onSubmit={create} noValidate className="card max-w-lg space-y-4 p-5">
+      <FullScreen title="Add admin" backLabel="Back to admins" onClose={() => setAdding(false)}>
+        <form onSubmit={create} noValidate className="card space-y-4 p-5">
           <label className="block text-sm font-medium">Role<Req />
             <select className="input mt-1" value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })}>
               <option value="subadmin">Sub admin — manages products, orders, customers…</option>
@@ -117,7 +114,7 @@ export default function AdminsManager({ admins, pi, meId }: { admins: A[]; pi: P
             <button type="button" className="btn border" onClick={() => setAdding(false)}>Cancel</button>
           </div>
         </form>
-      </div>
+      </FullScreen>
     );
 
   return (
@@ -150,10 +147,10 @@ export default function AdminsManager({ admins, pi, meId }: { admins: A[]; pi: P
       {/* Tablet / desktop: table */}
       <div className="card hidden overflow-x-auto md:block">
         <table className="rtable w-full text-left text-sm">
-          <thead className="bg-brand-50"><tr><th className="p-3">Name</th><th className="p-3">Vendor name</th><th className="p-3">Email</th><th className="p-3">Phone</th><th className="p-3">Role</th><th className="p-3">Status</th><th className="p-3">Added</th><th className="p-3 text-right">Actions</th></tr></thead>
-          <tbody>
+          <thead className="border-b bg-gray-50 text-xs uppercase tracking-wide text-gray-500"><tr><th className="p-3">Name</th><th className="p-3">Vendor name</th><th className="p-3">Email</th><th className="p-3">Phone</th><th className="p-3">Role</th><th className="p-3">Status</th><th className="p-3">Added</th><th className="p-3 text-right">Actions</th></tr></thead>
+          <tbody className="divide-y">
             {admins.map((a) => (
-              <tr key={a.id} className="border-t">
+              <tr key={a.id}>
                 <td data-label="Name" className="p-3 font-medium">{a.name && a.name !== "Admin" ? a.name : a.role === "admin" ? "Super admin" : "—"}{a.id === meId && <span className="ml-2 text-xs font-normal text-gray-400">(you)</span>}</td>
                 <td data-label="Vendor name" className="p-3 text-gray-700">{a.role === "subadmin" ? a.vendor_name || <span className="text-gray-400">not set</span> : "—"}</td>
                 <td data-label="Email" className="p-3 text-gray-700">{a.email || "—"}</td>

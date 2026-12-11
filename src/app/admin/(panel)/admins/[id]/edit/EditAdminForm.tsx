@@ -1,4 +1,5 @@
 "use client";
+import FullScreen from "@/components/FullScreen";
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -46,8 +47,8 @@ export default function EditAdminForm({ admin }: { admin: A }) {
   );
 
   return (
-    <form onSubmit={save} noValidate className="card max-w-lg space-y-4 p-5">
-      <div><h1 className="text-xl font-bold">Edit admin <span className="text-base font-medium text-gray-400">#{admin.id}</span></h1><p className="text-sm text-gray-500">Added {admin.created_at}</p></div>
+    <FullScreen title={`Edit admin #${admin.id}`} subtitle={`Added ${admin.created_at}`} closeHref="/admin/admins" backLabel="Back to admins">
+    <form onSubmit={save} noValidate className="card space-y-4 p-5">
       <label className="block text-sm font-medium">Role
         <select className="input mt-1" value={f.role} onChange={(e) => setF({ ...f, role: e.target.value })}>
           <option value="subadmin">Sub admin — manages products, orders, customers…</option>
@@ -89,5 +90,6 @@ export default function EditAdminForm({ admin }: { admin: A }) {
         <Link href="/admin/admins" className="btn border">Cancel</Link>
       </div>
     </form>
+    </FullScreen>
   );
 }

@@ -1,4 +1,5 @@
 "use client";
+import FullScreen from "@/components/FullScreen";
 import SearchBox from "@/components/SearchBox";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -98,12 +99,7 @@ export default function ProductManager({ products, categories, pi, staff, meId, 
 
   if (open)
     return (
-      <div className="space-y-4">
-        <div className="flex items-center gap-3">
-          <button type="button" className="text-sm font-medium text-brand-700 hover:underline" onClick={() => setOpen(false)} disabled={uploading > 0}>← Back to products</button>
-          <h1 className="text-xl font-bold">{editing ? "Edit product" : "Add product"}</h1>
-        </div>
-        {editing && <p className="text-sm text-gray-500">Added by <b className="text-gray-700">{products.find((x) => x.id === editing)?.added_by_name || "—"}</b></p>}
+      <FullScreen title={editing ? "Edit product" : "Add product"} subtitle={editing ? `Added by ${products.find((x) => x.id === editing)?.added_by_name || "—"}` : undefined} backLabel="Back to products" onClose={() => setOpen(false)} busy={uploading > 0}>
         <form onSubmit={save} noValidate className="card grid gap-3 p-5 sm:grid-cols-2">
           {([
             ["title", "Title", "sm:col-span-2", { maxLength: PRODUCT_TITLE_MAX }],
@@ -203,7 +199,7 @@ export default function ProductManager({ products, categories, pi, staff, meId, 
             <button type="button" className="btn border" onClick={() => setOpen(false)} disabled={uploading > 0}>Cancel</button>
           </div>
         </form>
-      </div>
+      </FullScreen>
     );
 
   return (
@@ -222,7 +218,7 @@ export default function ProductManager({ products, categories, pi, staff, meId, 
       </div>
       <div className="card overflow-x-auto">
         <table className="rtable w-full text-left text-sm">
-          <thead className="border-b bg-gray-50 text-xs text-gray-500">
+          <thead className="border-b bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
             <tr><th className="p-3">Photo</th><th className="p-3">Name</th><th className="p-3">Status</th><th className="p-3">Category</th><th className="p-3">Stock</th><th className="p-3">Highlight</th><th className="p-3 text-right">Action</th></tr>
           </thead>
           <tbody className="divide-y">
