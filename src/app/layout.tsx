@@ -12,7 +12,7 @@ import Analytics from "@/components/Analytics";
 import ChatBot from "@/components/ChatBot";
 import Cursor from "@/components/Cursor";
 import { SITE_NAME, siteUrl } from "@/lib/site";
-import { getTheme } from "@/lib/settings";
+import { getTheme, festivalCursorEnabled } from "@/lib/settings";
 import { getReelsData } from "@/lib/catalog";
 import { themeCss } from "@/lib/themes";
 
@@ -36,7 +36,7 @@ export async function generateViewport(): Promise<Viewport> {
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const [theme, reelsData] = await Promise.all([getTheme(), getReelsData()]);
+  const [theme, reelsData, cursorOn] = await Promise.all([getTheme(), getReelsData(), festivalCursorEnabled()]);
   const showReels = reelsData.enabled && reelsData.reels.length > 0; // Reels tab only when the owner has it on AND some product has a video
   return (
     <html lang="en">
@@ -53,7 +53,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <Toaster />
           <Analytics />
           <ChatBot />
-          <Cursor />
+          {cursorOn && <Cursor />}
         </Providers>
       </body>
     </html>

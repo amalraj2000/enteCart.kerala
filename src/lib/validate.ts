@@ -254,6 +254,7 @@ export const cleanSettings = (b: Record<string, unknown>) => ({
   welcome_voucher: b.welcome_voucher === "0" || b.welcome_voucher === false ? "0" : "1",
   show_reels: b.show_reels === "0" || b.show_reels === false ? "0" : "1",
   santa_mascot: b.santa_mascot === "0" || b.santa_mascot === false ? "0" : "1",
+  festival_cursor: b.festival_cursor === "0" || b.festival_cursor === false ? "0" : "1",
   maveli_mascot: b.maveli_mascot === "1" || b.maveli_mascot === true ? "1" : "0", // opt-in: only on when the owner switches it on
   theme_color: str(b.theme_color),
 });

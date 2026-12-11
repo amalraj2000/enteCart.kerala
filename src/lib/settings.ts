@@ -2,9 +2,9 @@ import { unstable_cache } from "next/cache";
 import { db } from "./db";
 import { DEFAULT_THEME, themeById } from "./themes";
 
-export const SETTING_KEYS = ["shop_phone", "shop_whatsapp", "shop_email", "shop_address", "shop_hours", "shop_about", "social_instagram", "social_facebook", "social_youtube", "show_new_arrivals", "show_best_sellers", "show_highlights", "welcome_voucher", "show_reels", "santa_mascot", "maveli_mascot", "theme_color"] as const;
+export const SETTING_KEYS = ["shop_phone", "shop_whatsapp", "shop_email", "shop_address", "shop_hours", "shop_about", "social_instagram", "social_facebook", "social_youtube", "show_new_arrivals", "show_best_sellers", "show_highlights", "welcome_voucher", "show_reels", "santa_mascot", "maveli_mascot", "festival_cursor", "theme_color"] as const;
 /** On/off switches stored as "1" / "0". A missing value means ON, so the sections stay visible until the owner turns them off. */
-export const TOGGLE_KEYS = ["show_new_arrivals", "show_best_sellers", "show_highlights", "welcome_voucher", "show_reels", "santa_mascot"] as const;
+export const TOGGLE_KEYS = ["show_new_arrivals", "show_best_sellers", "show_highlights", "welcome_voucher", "show_reels", "santa_mascot", "festival_cursor"] as const;
 export type Settings = Record<(typeof SETTING_KEYS)[number], string>;
 
 /** Public shop details shown in the footer and on the contact page (edited in admin → Settings). */
@@ -38,6 +38,12 @@ export async function maveliEnabled(): Promise<boolean> {
   const r = (await (await db()).execute({ sql: "SELECT value FROM settings WHERE key = 'maveli_mascot'", args: [] })).rows[0];
   return String(r?.value ?? "0") === "1";
 }
+
+/** Owner's switch for the festival mouse cursor (Admin → Settings → Festive). Missing = ON. Cached like the theme; saving Settings revalidates it. */
+export const festivalCursorEnabled = unstable_cache(async () => {
+  const r = (await (await db()).execute({ sql: "SELECT value FROM settings WHERE key = 'festival_cursor'", args: [] })).rows[0];
+  return String(r?.value ?? "1") !== "0";
+}, ["festival-cursor"], { tags: ["catalog"], revalidate: 300 });
 
 /** The shop's colour theme for the layout and manifest. Cached (tag "catalog"): saving Settings calls revalidateCatalog(), so a change shows up at once. */
 export const getTheme = unstable_cache(async () => {

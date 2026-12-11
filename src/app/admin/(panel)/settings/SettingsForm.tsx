@@ -107,6 +107,19 @@ export default function SettingsForm({ initial }: { initial: Settings }) {
           );
         })()}
         {(() => {
+          const on = v.festival_cursor !== "0";
+          return (
+            <div className="flex items-center justify-between gap-3 rounded-lg border p-3">
+              <div><p className="text-sm font-medium">Festival mouse cursor</p><p className="text-xs text-gray-500">A festive icon and click sparkles that follow the mouse on desktop during festivals (Christmas, Diwali, Onam…)</p></div>
+              <button type="button" role="switch" aria-checked={on} aria-label="Festival mouse cursor" onClick={() => setV({ ...v, festival_cursor: on ? "0" : "1" })}
+                className={`relative h-7 w-12 shrink-0 rounded-full transition ${on ? "bg-brand-600" : "bg-gray-300"}`}>
+                <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all ${on ? "left-[22px]" : "left-0.5"}`} />
+                <span className="sr-only">{on ? "On" : "Off"}</span>
+              </button>
+            </div>
+          );
+        })()}
+        {(() => {
           const on = v.maveli_mascot === "1";
           return (
             <div className="flex items-center justify-between gap-3 rounded-lg border p-3">

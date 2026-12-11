@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { currentSeason, SEASONS, type SeasonKey } from "@/lib/season";
 
 const INTERACTIVE = "a, button, summary, label, select, input, textarea, [role=button]";
@@ -20,7 +21,14 @@ function Maveli() {
   );
 }
 
+// Customer side only: the staff panel (/admin) never gets the festival cursor.
 export default function Cursor() {
+  const path = usePathname() || "";
+  if (path === "/admin" || path.startsWith("/admin/")) return null;
+  return <CursorInner />;
+}
+
+function CursorInner() {
   const [on, setOn] = useState(false);
   const [season, setSeason] = useState<SeasonKey | null>(null);
   const body = useRef<HTMLDivElement>(null);
