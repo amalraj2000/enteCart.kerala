@@ -10,6 +10,7 @@ import ShopLoader from "@/components/ShopLoader";
 import MobileNav from "@/components/MobileNav";
 import Analytics from "@/components/Analytics";
 import ChatBot from "@/components/ChatBot";
+import Cursor from "@/components/Cursor";
 import { SITE_NAME, siteUrl } from "@/lib/site";
 import { getTheme } from "@/lib/settings";
 import { getReelsData } from "@/lib/catalog";
@@ -52,6 +53,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <Toaster />
           <Analytics />
           <ChatBot />
+          <Cursor />
         </Providers>
       </body>
     </html>

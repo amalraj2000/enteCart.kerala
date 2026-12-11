@@ -108,3 +108,13 @@ body:has(.admin-shell) footer .max-w-6xl { max-width: none; }
 .ek-lane-walker { position: absolute; bottom: 0; left: 0; animation: ek-lane-x var(--dur, 20s) linear infinite; }
 .ek-lane-flip { animation: ek-lane-flip var(--dur, 20s) linear infinite; }
 @media (prefers-reduced-motion: reduce) { .ek-sw, .ek-sw-a, .ek-sw-b, .ek-sw-arm, .ek-sw-sack, .ek-lane-walker, .ek-lane-flip { animation: none; } }
+
+/* Seasonal festival cursor (components/Cursor.tsx, dates in lib/season.ts) */
+.fx-cursor-pos { position: fixed; top: 0; left: 0; pointer-events: none; z-index: 200; will-change: transform; }
+.fx-cursor { width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 9999px; background: rgb(var(--brand-600)); transition: transform .25s cubic-bezier(.22,1,.36,1), width .25s, height .25s, margin .25s, background-color .25s, opacity .2s; }
+.fx-cursor[data-hover="1"]:not([data-season]) { width: 48px; height: 48px; margin: -24px 0 0 -24px; background: rgb(var(--brand-600) / .22); }
+.fx-cursor[data-state="hidden"] { transform: scale(0); }
+.fx-cursor[data-state="down"] { transform: scale(.8); }
+.fx-cursor[data-season] { width: auto; height: auto; background: none; border-radius: 0; margin: 8px 0 0 10px; font-size: 30px; line-height: 1; filter: drop-shadow(0 2px 3px rgb(0 0 0 / .3)); }
+.fx-cursor-icon { display: inline-block; transition: transform .35s cubic-bezier(.22,1,.36,1); }
+.fx-cursor[data-season][data-hover="1"] .fx-cursor-icon { transform: scale(1.3) rotate(-10deg); }
